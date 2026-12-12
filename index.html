@@ -63,6 +63,12 @@
       --color-warning-text: 146 64 14;
       --color-success-bg: 236 253 245;
       --color-success-text: 6 95 70;
+      --color-note-top: 249 249 249;
+      --color-note-top-text: 88 88 88;
+      --color-note-heart: 244 244 244;
+      --color-note-heart-text: 82 82 82;
+      --color-note-base: 238 238 238;
+      --color-note-base-text: 76 76 76;
       --color-scrollbar-thumb: 214 210 201;
       --wheel-divider: #faf9f6;
       --wheel-hub: #ffffff;
@@ -86,6 +92,12 @@
       --color-warning-text: 242 209 138;
       --color-success-bg: 27 43 33;
       --color-success-text: 155 214 173;
+      --color-note-top: 76 76 76;
+      --color-note-top-text: 230 230 230;
+      --color-note-heart: 86 86 86;
+      --color-note-heart-text: 236 236 236;
+      --color-note-base: 96 96 96;
+      --color-note-base-text: 242 242 242;
       --color-scrollbar-thumb: 82 90 83;
       --wheel-divider: #141815;
       --wheel-hub: #1d221e;
@@ -238,7 +250,7 @@
     }
 
     @media (max-width: 767px) {
-      .wheel-mobile-family-view .wheel-subfamily-layer {
+      .wheel-mobile-family-view .wheel-facet-layer {
         display: none;
       }
 
@@ -1232,7 +1244,7 @@
       );
     }
 
-    function SubfamilyLabel({ angle, r, text, fontSize, fill, weight = 400, opacity = 1, countLabel = null }) {
+    function FacetLabel({ angle, r, text, fontSize, fill, weight = 400, opacity = 1, countLabel = null }) {
       const flip = normalizeAngle(angle) > 180;
       const pt = polarToCartesian(r, angle);
       const x = pt.x.toFixed(2);
@@ -1432,7 +1444,7 @@
       const bridgeSet = useMemo(() => new Set(bridgeRefs), [bridgeRefs]);
       const hasDescriptorFilter = descriptorHighlight !== null;
 
-      // Compute Subfamily Color & Opacity
+      // Compute Facet Color & Opacity
       // Rule: Lower base transparency; increase opacity when reference fragrances exist;
       // NO border on highlighted/clicked wedges — just increase transparency/opacity when clicked!
       const getSubStyle = useCallback(
@@ -1483,7 +1495,7 @@
 
           // Opacity rules for inner family wedges:
           // - Base empty: 0.30
-          // - Has reference fragrance(s) in family or child subfamilies: 0.76
+          // - Has reference fragrance(s) in family or child facets: 0.76
           // - Hovered: 0.88
           // - Focused/Clicked family: 1.0
           let fillOpacity = hasAnyRef ? 0.76 : 0.30;
@@ -1523,7 +1535,7 @@
           viewBox={`${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`}
           className={`wheel-svg w-full select-none ${focus.kind === "all" ? "wheel-mobile-family-view" : ""}`}
           role="img"
-          aria-label={`Olfactive Map — ${wheelFamilies.length} families, ${Object.keys(wheelSubMap).length} subfamilies`}
+          aria-label={`Olfactive Map — ${wheelFamilies.length} families, ${Object.keys(wheelSubMap).length} facets`}
           onClick={onResetFocus}
           onMouseLeave={() => {
             onHoverSub(null);
@@ -1556,8 +1568,8 @@
                   const subStyle = getSubStyle(ws, isSelected, isHovered, isBridged);
 
                   return (
-                    <g key={ws.ref} className="wheel-subfamily-layer">
-                      {/* Outer Subfamily Wedge: NO highlight border when clicked/selected — pure fillOpacity change */}
+                    <g key={ws.ref} className="wheel-facet-layer">
+                      {/* Outer Facet Wedge: NO highlight border when clicked/selected — pure fillOpacity change */}
                       <path
                         d={describeAnnularSector(212, 336, ws.start, ws.end)}
                         fill={subStyle.fill}
@@ -1580,7 +1592,7 @@
                         <title>{`${ws.sub.name} — ${ws.family.name} (${(referencesByTarget[ws.ref] || []).length} reference${(referencesByTarget[ws.ref] || []).length === 1 ? "" : "s"})`}</title>
                       </path>
 
-                      <SubfamilyLabel
+                      <FacetLabel
                         angle={ws.mid}
                         r={220}
                         text={ws.sub.name.replace(" / ", "/")}
@@ -1616,7 +1628,7 @@
                     transition: "fill-opacity 200ms ease, fill 200ms ease"
                   }}
                 >
-                  <title>{`${wf.family.name} — ${wf.family.subs.length} subfamilies`}</title>
+                  <title>{`${wf.family.name} — ${wf.family.subs.length} facets`}</title>
                 </path>
 
                 <CurvedLabel
@@ -1681,7 +1693,7 @@
               {TAXONOMY_META.materialCount} MATERIALS
             </text>
             <text x={400} y={391} fontSize={7} letterSpacing={1.6}>
-              {TAXONOMY_META.subfamilyCount} SUBFAMILIES
+              {TAXONOMY_META.subfamilyCount} FACETS
             </text>
             <text x={400} y={408} fontSize={7} letterSpacing={1.6}>
               {TAXONOMY_META.familyCount} FAMILIES
@@ -1821,6 +1833,10 @@
       };
     }
 
+    function parseReferenceNotes(value) {
+      return [...new Set(value.split(",").map(note => note.trim()).filter(Boolean))];
+    }
+
     function normalizeReferenceImport(parsed, fallbackTargetKey) {
       const list = Array.isArray(parsed)
         ? parsed
@@ -1861,11 +1877,9 @@
           } else {
             let legacyTargetKey =
               item.targetKey ||
-              (item.subfamilyRef
-                ? item.subfamilyRef
-                : item.familyId
-                  ? `family:${item.familyId}`
-                  : null);
+              item.facetRef ||
+              item.subfamilyRef ||
+              (item.familyId ? `family:${item.familyId}` : null);
             const legacySecondary = Array.isArray(item.secondaryTargetKeys)
               ? [...new Set(item.secondaryTargetKeys.filter(key => typeof key === "string" && SUB_LOOKUP[key] && key !== legacyTargetKey))]
               : [];
@@ -1896,15 +1910,24 @@
               : genderValue === "feminine" || genderValue === "female"
                 ? "Feminine"
                 : "Unisex";
-          const notes =
-            typeof item.notes === "string"
-              ? {
-                top: [],
-                heart: [],
-                base: [],
-                all: item.notes.split(",").map(note => note.trim()).filter(Boolean)
-              }
-              : item.notes || { top: [], heart: [], base: [], all: [] };
+          const rawNotes = typeof item.notes === "string"
+            ? { all: item.notes }
+            : item.notes && typeof item.notes === "object"
+              ? item.notes
+              : {};
+          const toNoteList = value => (Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [])
+            .map(note => typeof note === "string" ? note.trim() : "")
+            .filter(Boolean);
+          const topNotes = toNoteList(rawNotes.top);
+          const heartNotes = toNoteList(rawNotes.heart);
+          const baseNotes = toNoteList(rawNotes.base);
+          const notes = {
+            ...rawNotes,
+            top: topNotes,
+            heart: heartNotes,
+            base: baseNotes,
+            all: [...new Set([...toNoteList(rawNotes.all), ...topNotes, ...heartNotes, ...baseNotes])]
+          };
           return {
             id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             targetKey,
@@ -2065,9 +2088,9 @@
       const [urlInput, setUrlInput] = useState("");
       const [loading, setLoading] = useState(false);
       const [statusMsg, setStatusMsg] = useState(null);
-      const [secondaryFacetSelections, setSecondaryFacetSelections] = useState({});
-      const [secondaryFacetQueries, setSecondaryFacetQueries] = useState({});
-      const [secondaryFacetOpen, setSecondaryFacetOpen] = useState({});
+      const [facetSelections, setFacetSelections] = useState({});
+      const [facetQueries, setFacetQueries] = useState({});
+      const [facetPickerOpen, setFacetPickerOpen] = useState({});
       const [editingId, setEditingId] = useState(null);
       const [editName, setEditName] = useState("");
       const [editBrand, setEditBrand] = useState("");
@@ -2230,21 +2253,19 @@
             <div className="mt-3 space-y-2.5">
               {references.map(item => {
                 const isEditing = editingId === item.id;
-                const secondaryTargetKeys = Array.isArray(item.secondaryTargetKeys)
-                  ? item.secondaryTargetKeys
-                  : [];
                 const { familyEntries: linkedFamilies, facetEntries: linkedFacetEntries,
                   orphanFacetEntries: orphanLinkedFacetEntries } =
                   getReferenceTaxonomyEntries(item);
-                const availableSecondaryFacets = FLAT_SUBS.filter(
-                  ({ sub }) => sub.ref !== item.targetKey && !secondaryTargetKeys.includes(sub.ref)
+                const associatedFacetRefs = getReferenceTargetKeys(item).filter(key => SUB_LOOKUP[key]);
+                const availableFacets = FLAT_SUBS.filter(
+                  ({ sub }) => !associatedFacetRefs.includes(sub.ref)
                 );
-                const secondaryFacetQuery = (secondaryFacetQueries[item.id] || "").trim().toLowerCase();
-                const matchingSecondaryFacets = availableSecondaryFacets.filter(({ family, sub }) =>
-                  !secondaryFacetQuery ||
-                  family.name.toLowerCase().includes(secondaryFacetQuery) ||
-                  sub.name.toLowerCase().includes(secondaryFacetQuery) ||
-                  `${family.name} · ${sub.name}`.toLowerCase().includes(secondaryFacetQuery)
+                const facetQuery = (facetQueries[item.id] || "").trim().toLowerCase();
+                const matchingFacets = availableFacets.filter(({ family, sub }) =>
+                  !facetQuery ||
+                  family.name.toLowerCase().includes(facetQuery) ||
+                  sub.name.toLowerCase().includes(facetQuery) ||
+                  `${family.name} · ${sub.name}`.toLowerCase().includes(facetQuery)
                 );
                 const hasPyramid =
                   (item.notes?.top?.length || 0) > 0 ||
@@ -2341,18 +2362,26 @@
                         {/* Bottle Image pulled directly from Parfumo / Fragrantica */}
                         <div className="h-20 w-16 flex-shrink-0 overflow-hidden rounded-lg border border-borderline bg-parchment flex items-center justify-center dark-white-bg">
                           {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-contain remove-img-bg p-1"
-                              onError={e => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = `https://placehold.co/120x160/f5f3ee/696863?text=${encodeURIComponent(item.source)}`;
-                              }}
-                            />
+                            <button
+                              type="button"
+                              onClick={() => onEditReference ? onEditReference(item.id) : startEditing(item)}
+                              aria-label={`Edit ${item.name}`}
+                              title="Edit reference"
+                              className="h-full w-full"
+                            >
+                              <img
+                                src={item.imageUrl}
+                                alt={item.name}
+                                referrerPolicy="no-referrer"
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-contain remove-img-bg p-1"
+                                onError={e => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = `https://placehold.co/120x160/f5f3ee/696863?text=${encodeURIComponent(item.source)}`;
+                                }}
+                              />
+                            </button>
                           ) : (
                             <span className="px-1 text-center text-[10px] font-medium text-mutedink">
                               {item.source}
@@ -2364,9 +2393,21 @@
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <h5 className="truncate text-sm font-semibold text-ink">
-                                  {item.name}
-                                </h5>
+                                {item.url ? (
+                                  <a
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="truncate text-sm font-semibold text-ink underline-offset-2 hover:underline"
+                                    title={item.name}
+                                  >
+                                    {item.name}
+                                  </a>
+                                ) : (
+                                  <h5 className="truncate text-sm font-semibold text-ink">
+                                    {item.name}
+                                  </h5>
+                                )}
                                 <a
                                   href={item.url}
                                   target="_blank"
@@ -2411,43 +2452,20 @@
 
                           {/* Extracted Notes */}
                           {hasPyramid ? (
-                            <div className="mt-2 space-y-1 text-[11px]">
-                              {item.notes.top?.length > 0 && (
-                                <div className="flex flex-wrap items-baseline gap-1">
-                                  <span className="font-semibold uppercase tracking-wider text-[9px] text-mutedink">
-                                    Top:
-                                  </span>
-                                  {item.notes.top.map(n => (
-                                    <span key={n} className="rounded-full bg-parchment px-2 py-0.5 text-ink">
-                                      {n}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                              {item.notes.heart?.length > 0 && (
-                                <div className="flex flex-wrap items-baseline gap-1">
-                                  <span className="font-semibold uppercase tracking-wider text-[9px] text-mutedink">
-                                    Heart:
-                                  </span>
-                                  {item.notes.heart.map(n => (
-                                    <span key={n} className="rounded-full bg-parchment px-2 py-0.5 text-ink">
-                                      {n}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                              {item.notes.base?.length > 0 && (
-                                <div className="flex flex-wrap items-baseline gap-1">
-                                  <span className="font-semibold uppercase tracking-wider text-[9px] text-mutedink">
-                                    Base:
-                                  </span>
-                                  {item.notes.base.map(n => (
-                                    <span key={n} className="rounded-full bg-parchment px-2 py-0.5 text-ink">
-                                      {n}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
+                            <div className="mt-2 flex flex-wrap gap-1 text-[11px]">
+                              {[
+                                ...(item.notes.top || []).map(note => ({ note, tier: "top" })),
+                                ...(item.notes.heart || []).map(note => ({ note, tier: "heart" })),
+                                ...(item.notes.base || []).map(note => ({ note, tier: "base" }))
+                              ].map(({ note, tier }) => (
+                                <span
+                                  key={`${tier}:${note}`}
+                                  className="rounded-full px-2 py-0.5"
+                                  style={{ backgroundColor: `rgb(var(--color-note-${tier}))`, color: `rgb(var(--color-note-${tier}-text))` }}
+                                >
+                                  {note}
+                                </span>
+                              ))}
                             </div>
                           ) : item.notes?.all?.length > 0 ? (
                             <div className="mt-2 flex flex-wrap gap-1">
@@ -2477,42 +2495,42 @@
                             </div>
                           )}
 
-                          {secondaryTargetKeys.length === 0 && availableSecondaryFacets.length > 0 && (
+                          {availableFacets.length > 0 && (
                             <div className="mt-2 flex flex-wrap items-start gap-1.5">
                               <div className="relative min-w-0 flex-1">
-                                {secondaryFacetSelections[item.id] && SUB_PALETTE[secondaryFacetSelections[item.id]] && (
+                                {facetSelections[item.id] && SUB_PALETTE[facetSelections[item.id]] && (
                                   <span
                                     className="pointer-events-none absolute left-2 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full"
-                                    style={{ backgroundColor: SUB_PALETTE[secondaryFacetSelections[item.id]].base }}
+                                    style={{ backgroundColor: SUB_PALETTE[facetSelections[item.id]].base }}
                                   />
                                 )}
                                 <input
                                   type="search"
                                   role="combobox"
-                                  aria-label={`Search for a secondary facet for ${item.name}`}
-                                  aria-expanded={secondaryFacetOpen[item.id] || false}
-                                  value={secondaryFacetQueries[item.id] || ""}
+                                  aria-label={`Search facets for ${item.name}`}
+                                  aria-expanded={facetPickerOpen[item.id] || false}
+                                  value={facetQueries[item.id] || ""}
                                   onFocus={() =>
-                                    setSecondaryFacetOpen(prev => ({ ...prev, [item.id]: true }))
+                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: true }))
                                   }
                                   onChange={e => {
-                                    setSecondaryFacetQueries(prev => ({
+                                    setFacetQueries(prev => ({
                                       ...prev,
                                       [item.id]: e.target.value
                                     }));
-                                    setSecondaryFacetSelections(prev => ({
+                                    setFacetSelections(prev => ({
                                       ...prev,
                                       [item.id]: ""
                                     }));
-                                    setSecondaryFacetOpen(prev => ({ ...prev, [item.id]: true }));
+                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: true }));
                                   }}
-                                  placeholder="Search secondary facet…"
-                                  className={`h-7 w-full rounded-md border border-borderline bg-white pr-2 text-[10px] text-ink placeholder:text-stone-400 ${secondaryFacetSelections[item.id] ? "pl-5.5" : "px-2"
+                                  placeholder="Search facets…"
+                                  className={`h-7 w-full rounded-md border border-borderline bg-white pr-2 text-[10px] text-ink placeholder:text-stone-400 ${facetSelections[item.id] ? "pl-5.5" : "px-2"
                                     }`}
                                 />
-                                {secondaryFacetOpen[item.id] && (
+                                {facetPickerOpen[item.id] && (
                                   <div className="absolute left-0 right-0 z-20 mt-1 max-h-44 overflow-y-auto rounded-lg border border-borderline bg-white p-1 shadow-lg">
-                                    {matchingSecondaryFacets
+                                    {matchingFacets
                                       .slice(0, 20)
                                       .map(({ family, sub }) => (
                                         <button
@@ -2520,15 +2538,15 @@
                                           type="button"
                                           onMouseDown={e => e.preventDefault()}
                                           onClick={() => {
-                                            setSecondaryFacetSelections(prev => ({
+                                            setFacetSelections(prev => ({
                                               ...prev,
                                               [item.id]: sub.ref
                                             }));
-                                            setSecondaryFacetQueries(prev => ({
+                                            setFacetQueries(prev => ({
                                               ...prev,
                                               [item.id]: `${family.name} · ${sub.name}`
                                             }));
-                                            setSecondaryFacetOpen(prev => ({ ...prev, [item.id]: false }));
+                                            setFacetPickerOpen(prev => ({ ...prev, [item.id]: false }));
                                           }}
                                           className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] text-ink hover:bg-parchment"
                                         >
@@ -2542,7 +2560,7 @@
                                           </span>
                                         </button>
                                       ))}
-                                    {matchingSecondaryFacets.length === 0 && (
+                                    {matchingFacets.length === 0 && (
                                         <p className="px-2.5 py-2 text-[10px] text-mutedink">
                                           No matching facets
                                         </p>
@@ -2552,27 +2570,27 @@
                               </div>
                               <button
                                 type="button"
-                                disabled={!secondaryFacetSelections[item.id]}
+                                disabled={!facetSelections[item.id]}
                                 onClick={() => {
-                                  const secondaryTargetKey = secondaryFacetSelections[item.id];
-                                  if (!secondaryTargetKey || !availableSecondaryFacets.some(({ sub }) => sub.ref === secondaryTargetKey)) {
+                                  const facetRef = facetSelections[item.id];
+                                  if (!facetRef || !availableFacets.some(({ sub }) => sub.ref === facetRef)) {
                                     return;
                                   }
                                   const currentKeys = getReferenceTargetKeys(item);
                                   const nextFacetRefs = [...new Set([
                                     ...(Array.isArray(item.facetRefs) ? item.facetRefs : []),
                                     ...(SUB_LOOKUP[item.targetKey] ? [item.targetKey] : []),
-                                    secondaryTargetKey
+                                    facetRef
                                   ])];
                                   onUpdateReference({
                                     ...item,
-                                    targetKeys: [...new Set([...currentKeys, secondaryTargetKey])],
+                                    targetKeys: [...new Set([...currentKeys, facetRef])],
                                     facetRefs: nextFacetRefs,
-                                    secondaryTargetKeys: [...new Set([...secondaryTargetKeys, secondaryTargetKey])]
+                                    secondaryTargetKeys: nextFacetRefs.filter(ref => ref !== item.targetKey)
                                   });
-                                  setSecondaryFacetSelections(prev => ({ ...prev, [item.id]: "" }));
-                                  setSecondaryFacetQueries(prev => ({ ...prev, [item.id]: "" }));
-                                  setSecondaryFacetOpen(prev => ({ ...prev, [item.id]: false }));
+                                  setFacetSelections(prev => ({ ...prev, [item.id]: "" }));
+                                  setFacetQueries(prev => ({ ...prev, [item.id]: "" }));
+                                  setFacetPickerOpen(prev => ({ ...prev, [item.id]: false }));
                                 }}
                                 className="h-7 rounded-md border border-borderline px-2 text-[10px] font-medium text-ink hover:bg-parchment disabled:opacity-40"
                               >
@@ -2593,7 +2611,7 @@
     }
 
     // =========================================================================
-    // 6. INSPECTOR PANELS (SUBFAMILY & FAMILY)
+    // 6. INSPECTOR PANELS (FACET & FAMILY)
     // =========================================================================
 
     function SectionHeading({ children, hint }) {
@@ -2687,7 +2705,7 @@
       );
     }
 
-    function SubfamilyInspector({
+    function FacetInspector({
       family,
       sub,
       wants,
@@ -2739,7 +2757,7 @@
             <button
               type="button"
               onClick={onClear}
-              aria-label="Close subfamily panel"
+              aria-label="Close facet panel"
               className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-borderline text-mutedink hover:bg-parchment hover:text-ink"
             >
               ✕
@@ -3042,10 +3060,10 @@
               onOpenTarget={onOpenTarget}
             />
 
-            {/* Subfamilies List */}
+            {/* Facets List */}
             <div>
               <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-mutedink">
-                Subfamilies ({family.subs.length})
+                Facets ({family.subs.length})
               </h4>
               <div className="space-y-2">
                 {family.subs.map(sub => {
@@ -3401,7 +3419,7 @@
 
       const prompt = `You are a fragrance taxonomy classifier.
 
-Use only the taxonomy summary below. Classify the reference fragrance into one or more families and facets (subfamilies). Prefer exact matches from the list. Do not invent taxonomy names.
+Use only the taxonomy summary below. Classify the reference fragrance into one or more families and facets. Prefer exact matches from the list. Do not invent taxonomy names.
 
 TAXONOMY SUMMARY
 ${taxonomySummary}
@@ -3414,7 +3432,7 @@ Parfumo or Fragrantica link: [paste the reference fragrance URL]
 Return concise JSON:
 {
   "families": ["exact family name"],
-  "facets": ["exact subfamily name"],
+  "facets": ["exact facet name"],
   "confidence": "high | medium | low",
   "rationale": "2-3 sentences explaining the strongest olfactory matches",
   "uncertainties": ["short caveats or competing interpretations"]
@@ -3575,16 +3593,127 @@ Rules:
       );
     }
 
+    function MultiColorSelect({ value, onChange, options, allLabel, ariaLabel }) {
+      const [open, setOpen] = useState(false);
+      const [query, setQuery] = useState("");
+      const containerRef = useRef(null);
+      const selectedValues = Array.isArray(value) ? value : [];
+      const matchingOptions = options.filter(option =>
+        option.label.toLowerCase().includes(query.trim().toLowerCase())
+      );
+
+      useEffect(() => {
+        if (!open) return;
+        const onPointerDown = e => {
+          if (containerRef.current && !containerRef.current.contains(e.target)) {
+            setOpen(false);
+            setQuery("");
+          }
+        };
+        const onKeyDown = e => {
+          if (e.key === "Escape") {
+            setOpen(false);
+            setQuery("");
+          }
+        };
+        document.addEventListener("mousedown", onPointerDown);
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+          document.removeEventListener("mousedown", onPointerDown);
+          document.removeEventListener("keydown", onKeyDown);
+        };
+      }, [open]);
+
+      return (
+        <div ref={containerRef} className="relative mt-1">
+          <button
+            type="button"
+            aria-label={ariaLabel}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            onClick={() => setOpen(prev => !prev)}
+            className="flex h-9 w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none"
+          >
+            <span className="min-w-0 flex-1 truncate">
+              {selectedValues.length === 0
+                ? allLabel
+                : `${selectedValues.length} facet${selectedValues.length === 1 ? "" : "s"} selected`}
+            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5 flex-shrink-0 text-mutedink"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+
+          {open && (
+            <div className="absolute left-0 right-0 z-30 mt-1 rounded-lg border border-borderline bg-white p-1 shadow-lg">
+              <input
+                type="search"
+                aria-label={`Search ${ariaLabel.toLowerCase()}`}
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Search facets…"
+                className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
+              />
+              <div role="listbox" aria-label={ariaLabel} aria-multiselectable="true" className="max-h-56 overflow-y-auto">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selectedValues.length === 0}
+                  onClick={() => onChange([])}
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${selectedValues.length === 0 ? "bg-parchment font-semibold text-ink" : "text-mutedink hover:bg-parchment/70 hover:text-ink"}`}
+                >
+                  <span className="min-w-0 flex-1 truncate">{allLabel}</span>
+                  {selectedValues.length === 0 && <i className="fa-solid fa-check text-[10px]" />}
+                </button>
+                {matchingOptions.map(option => {
+                  const isSelected = selectedValues.includes(option.value);
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => onChange(
+                        isSelected
+                          ? selectedValues.filter(selected => selected !== option.value)
+                          : [...selectedValues, option.value]
+                      )}
+                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${isSelected ? "bg-parchment font-semibold text-ink" : "text-ink hover:bg-parchment/70"}`}
+                    >
+                      {option.color && (
+                        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
+                      )}
+                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                      {isSelected && <i className="fa-solid fa-check text-[10px]" />}
+                    </button>
+                  );
+                })}
+                {matchingOptions.length === 0 && (
+                  <p className="px-2.5 py-2 text-[10px] text-mutedink">No matching facets</p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     function ReferenceListPage({ references, onUpdateReference, onRemoveReference, onOpenTarget, onEditReference, initialEditingId, onInitialEditConsumed }) {
       const [query, setQuery] = useState("");
       const [gender, setGender] = useState("All");
       const [familyId, setFamilyId] = useState("all");
-      const [facetRef, setFacetRef] = useState("all");
-      const [secondaryMode, setSecondaryMode] = useState("all");
+      const [facetRefs, setFacetRefs] = useState([]);
       const [sortBy, setSortBy] = useState("name");
       const [viewMode, setViewMode] = useState("cards");
 
-      const primaryEntries = useMemo(
+      const referenceEntries = useMemo(
         () =>
           references.map(item => {
             if (item.targetKey?.startsWith("family:")) {
@@ -3607,22 +3736,14 @@ Rules:
 
       const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
-        const rows = primaryEntries.filter(({ item, family, sub }) => {
+        const rows = referenceEntries.filter(({ item, family, sub }) => {
           if (gender !== "All" && (item.gender || "Unisex") !== gender) return false;
           const associatedFamilies = getReferenceFamilies(item);
           const targetKeys = getReferenceTargetKeys(item);
           if (familyId !== "all" && !associatedFamilies.some(associated => associated.id === familyId)) return false;
-          if (facetRef !== "all" && !targetKeys.includes(facetRef)) return false;
-
-          const secondaryKeys = Array.isArray(item.secondaryTargetKeys) ? item.secondaryTargetKeys : [];
-          if (secondaryMode === "with" && secondaryKeys.length === 0) return false;
-          if (secondaryMode === "without" && secondaryKeys.length > 0) return false;
+          if (facetRefs.length > 0 && !facetRefs.some(ref => targetKeys.includes(ref))) return false;
 
           if (!q) return true;
-          const secondaryNames = secondaryKeys
-            .map(key => SUB_LOOKUP[key])
-            .filter(Boolean)
-            .flatMap(entry => [entry.family.name, entry.sub.name]);
           const associatedNames = getReferenceTargetKeys(item)
             .map(key => SUB_LOOKUP[key]?.sub.name)
             .filter(Boolean);
@@ -3635,8 +3756,7 @@ Rules:
             sub?.name,
             ...(item.notes?.all || []),
             ...associatedFamilyNames,
-            ...associatedNames,
-            ...secondaryNames
+            ...associatedNames
           ].some(value => String(value || "").toLowerCase().includes(q));
         });
 
@@ -3646,7 +3766,7 @@ Rules:
             !query &&
             gender === "All" &&
             familyId === "all" &&
-            facetRef === "all" &&
+            facetRefs.length === 0 &&
             sortBy === "name") {
             return (b.item.addedAt || "").localeCompare(a.item.addedAt || "") ||
               a.item.name.localeCompare(b.item.name);
@@ -3657,7 +3777,7 @@ Rules:
           }
           return a.item.name.localeCompare(b.item.name);
         });
-      }, [primaryEntries, query, gender, familyId, facetRef, secondaryMode, sortBy]);
+      }, [referenceEntries, query, gender, familyId, facetRefs, sortBy]);
 
       const deduplicatedList = useMemo(() => {
         const unique = new Map();
@@ -3707,14 +3827,13 @@ Rules:
         setQuery("");
         setGender("All");
         setFamilyId("all");
-        setFacetRef("all");
-        setSecondaryMode("all");
+        setFacetRefs([]);
         setSortBy("name");
       };
 
       const hasActiveFilters =
-        query || gender !== "All" || familyId !== "all" || facetRef !== "all" ||
-        secondaryMode !== "all" || sortBy !== "name";
+        query || gender !== "All" || familyId !== "all" || facetRefs.length > 0 ||
+        sortBy !== "name";
 
       useEffect(() => {
         if (!initialEditingId) return;
@@ -3773,7 +3892,7 @@ Rules:
                   value={familyId}
                   onChange={nextId => {
                     setFamilyId(nextId);
-                    setFacetRef("all");
+                    setFacetRefs([]);
                   }}
                   allLabel="All families"
                   options={FAMILIES.map(family => ({
@@ -3784,11 +3903,11 @@ Rules:
                 />
               </div>
               <div className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Primary facet</span>
-                <ColorSelect
-                  ariaLabel="Filter by primary facet"
-                  value={facetRef}
-                  onChange={setFacetRef}
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Facets</span>
+                <MultiColorSelect
+                  ariaLabel="Filter by facets"
+                  value={facetRefs}
+                  onChange={setFacetRefs}
                   allLabel="All facets"
                   options={availableFacets.map(({ sub, family }) => ({
                     value: sub.ref,
@@ -3797,14 +3916,6 @@ Rules:
                   }))}
                 />
               </div>
-              <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Secondary facet</span>
-                <select value={secondaryMode} onChange={e => setSecondaryMode(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-borderline bg-white px-2.5 text-xs text-ink">
-                  <option value="all">All references</option>
-                  <option value="with">With secondary facet</option>
-                  <option value="without">Without secondary facet</option>
-                </select>
-              </label>
             </div>
             <div className="mt-3 flex items-center justify-between gap-2">
               <div className="inline-flex rounded-lg border border-borderline bg-parchment/60 p-0.5" aria-label="Reference view">
@@ -3860,15 +3971,33 @@ Rules:
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               {item.imageUrl ? (
-                                <div className="h-9 w-7 flex-shrink-0 overflow-hidden rounded border border-borderline bg-parchment flex items-center justify-center dark-white-bg">
+                                <button
+                                  type="button"
+                                  onClick={() => onEditReference?.(item.id)}
+                                  aria-label={`Edit ${item.name}`}
+                                  title="Edit reference"
+                                  className="h-9 w-7 flex-shrink-0 overflow-hidden rounded border border-borderline bg-parchment flex items-center justify-center dark-white-bg"
+                                >
                                   <img src={item.imageUrl} alt={item.name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-full w-full remove-img-bg object-contain p-0.5" />
-                                </div>
+                                </button>
                               ) : (
                                 <span className="flex h-9 w-7 flex-shrink-0 items-center justify-center rounded border border-borderline bg-parchment text-[8px] text-mutedink dark-white-bg">
                                   {item.source || "Ref"}
                                 </span>
                               )}
-                              <span className="truncate font-semibold text-ink" title={item.name}>{item.name}</span>
+                              {item.url ? (
+                                <a
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="truncate font-semibold text-ink underline-offset-2 hover:underline"
+                                  title={item.name}
+                                >
+                                  {item.name}
+                                </a>
+                              ) : (
+                                <span className="truncate font-semibold text-ink" title={item.name}>{item.name}</span>
+                              )}
                             </div>
                           </div>
                           <span className="truncate text-mutedink" title={item.brand}>{item.brand || "—"}</span>
@@ -3935,7 +4064,15 @@ Rules:
                               <div className="flex gap-3 p-4">
                                 <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-borderline bg-parchment flex items-center justify-center dark-white-bg">
                                   {item.imageUrl ? (
-                                    <img src={item.imageUrl} alt={item.name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-full w-full object-contain remove-img-bg p-1" />
+                                    <button
+                                      type="button"
+                                      onClick={() => onEditReference?.(item.id)}
+                                      aria-label={`Edit ${item.name}`}
+                                      title="Edit reference"
+                                      className="h-full w-full"
+                                    >
+                                      <img src={item.imageUrl} alt={item.name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-full w-full object-contain remove-img-bg p-1" />
+                                    </button>
                                   ) : (
                                     <span className="px-1 text-center text-[10px] font-medium text-mutedink">{item.source}</span>
                                   )}
@@ -3943,7 +4080,19 @@ Rules:
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                      <h2 className="truncate text-sm font-semibold text-ink" title={item.name}>{item.name}</h2>
+                                      {item.url ? (
+                                        <a
+                                          href={item.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="block truncate text-sm font-semibold text-ink underline-offset-2 hover:underline"
+                                          title={item.name}
+                                        >
+                                          {item.name}
+                                        </a>
+                                      ) : (
+                                        <h2 className="truncate text-sm font-semibold text-ink" title={item.name}>{item.name}</h2>
+                                      )}
                                       {item.brand && <p className="text-xs text-mutedink">{item.brand}</p>}
                                     </div>
                                     <div className="flex flex-shrink-0 items-center gap-1">
@@ -3985,22 +4134,45 @@ Rules:
                                   </div>
                                 </div>
                               </div>
-                            <div className="border-t border-borderline px-4 py-3">
+                            <div className="flex flex-wrap gap-3 border-t border-borderline px-4 py-3">
+                              {[
+                                ...(item.notes?.top || []),
+                                ...(item.notes?.heart || []),
+                                ...(item.notes?.base || []),
+                                ...(item.notes?.all || [])
+                              ].length > 0 && (
+                                <div className="flex flex-wrap gap-1">
+                                  {[...new Set([
+                                    ...(item.notes?.top || []),
+                                    ...(item.notes?.heart || []),
+                                    ...(item.notes?.base || []),
+                                    ...(item.notes?.all || [])
+                                  ])].slice(0, 8).map(note => {
+                                    const tier = item.notes?.top?.includes(note)
+                                      ? "top"
+                                      : item.notes?.heart?.includes(note)
+                                        ? "heart"
+                                        : item.notes?.base?.includes(note)
+                                          ? "base"
+                                          : null;
+                                    return (
+                                      <span
+                                        key={note}
+                                        className={`rounded-full px-2 py-0.5 text-[10px] ${tier ? "" : "border border-borderline text-mutedink"}`}
+                                        style={tier ? { backgroundColor: `rgb(var(--color-note-${tier}))`, color: `rgb(var(--color-note-${tier}-text))` } : undefined}
+                                      >
+                                        {note}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
                               <ReferenceFacetPills
                                 item={item}
                                 onOpenTarget={onOpenTarget}
                                 onUpdateReference={onUpdateReference}
                               />
-
-                              {(item.notes?.all || []).length > 0 && (
-                                <div className="mt-3 flex flex-wrap gap-1">
-                                  {(item.notes.all || []).slice(0, 8).map(note => (
-                                    <span key={note} className="rounded-full border border-borderline px-2 py-0.5 text-[10px] text-mutedink">
-                                      {note}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
                             </div>
                           </article>
                         );
@@ -4025,6 +4197,7 @@ Rules:
       const [referenceEditDraft, setReferenceEditDraft] = useState(null);
       const [referenceJsonVisible, setReferenceJsonVisible] = useState(false);
       const [referenceJsonCopied, setReferenceJsonCopied] = useState(false);
+      const [referenceExportCopied, setReferenceExportCopied] = useState(false);
       const [selectedRef, setSelectedRef] = useState(null);
       const [hoverRef, setHoverRef] = useState(null);
       const [hoverFamilyId, setHoverFamilyId] = useState(null);
@@ -4070,6 +4243,16 @@ Rules:
         setReferences(prev => prev.filter(item => item.id !== id));
       }, []);
 
+      const handleDeleteAllReferences = useCallback(() => {
+        if (references.length === 0) return;
+        if (!window.confirm(`Delete all ${references.length} JSON DB entries? This cannot be undone.`)) return;
+
+        setReferences([]);
+        setReferenceEditId(null);
+        setReferenceEditDraft(null);
+        setJsonEditorOpen(false);
+      }, [references]);
+
       const handleUpdateReference = useCallback(updated => {
         setReferences(prev => prev.map(item => (item.id === updated.id ? updated : item)));
       }, []);
@@ -4097,6 +4280,10 @@ Rules:
           url: item.url || "",
           imageUrl: item.imageUrl || "",
           notesText: (item.notes?.all || []).join(", "),
+          topNotesText: (item.notes?.top || []).join(", "),
+          heartNotesText: (item.notes?.heart || []).join(", "),
+          baseNotesText: (item.notes?.base || []).join(", "),
+          notesMode: ["top", "heart", "base"].some(tier => (item.notes?.[tier] || []).length > 0) ? "pyramid" : "all",
           familyIds: getReferenceFamilies(item).map(family => family.id),
           facetRefs: getReferenceTargetKeys(item).filter(key => SUB_LOOKUP[key]),
           familyQuery: "",
@@ -4120,10 +4307,15 @@ Rules:
         if (!referenceEditId || !referenceEditDraft) return;
         const item = references.find(reference => reference.id === referenceEditId);
         if (!item) return;
-        const notes = referenceEditDraft.notesText
-          .split(",")
-          .map(note => note.trim())
-          .filter(Boolean);
+        const topNotes = parseReferenceNotes(referenceEditDraft.topNotesText);
+        const heartNotes = parseReferenceNotes(referenceEditDraft.heartNotesText);
+        const baseNotes = parseReferenceNotes(referenceEditDraft.baseNotesText);
+        const notes = [...new Set([
+          ...parseReferenceNotes(referenceEditDraft.notesText),
+          ...topNotes,
+          ...heartNotes,
+          ...baseNotes
+        ])];
         const familyIds = [...new Set(referenceEditDraft.familyIds || [])];
         const facetRefs = [...new Set((referenceEditDraft.facetRefs || []).filter(ref => SUB_LOOKUP[ref]))];
         const targetKeys = [...new Set([
@@ -4145,6 +4337,9 @@ Rules:
           secondaryTargetKeys: facetRefs.filter(ref => ref !== targetKey),
           notes: {
             ...item.notes,
+            top: topNotes,
+            heart: heartNotes,
+            base: baseNotes,
             all: notes
           }
         });
@@ -4158,10 +4353,15 @@ Rules:
         if (!item) return "";
         const familyIds = [...new Set(referenceEditDraft.familyIds || [])];
         const facetRefs = [...new Set((referenceEditDraft.facetRefs || []).filter(ref => SUB_LOOKUP[ref]))];
-        const notes = referenceEditDraft.notesText
-          .split(",")
-          .map(note => note.trim())
-          .filter(Boolean);
+        const topNotes = parseReferenceNotes(referenceEditDraft.topNotesText);
+        const heartNotes = parseReferenceNotes(referenceEditDraft.heartNotesText);
+        const baseNotes = parseReferenceNotes(referenceEditDraft.baseNotesText);
+        const notes = [...new Set([
+          ...parseReferenceNotes(referenceEditDraft.notesText),
+          ...topNotes,
+          ...heartNotes,
+          ...baseNotes
+        ])];
         const targetKeys = [...new Set([
           ...familyIds.map(id => `family:${id}`),
           ...facetRefs
@@ -4179,6 +4379,9 @@ Rules:
           targetKey: facetRefs[0] || (familyIds[0] ? `family:${familyIds[0]}` : ""),
           notes: {
             ...item.notes,
+            top: topNotes,
+            heart: heartNotes,
+            base: baseNotes,
             all: notes
           }
         };
@@ -4197,7 +4400,7 @@ Rules:
       }, [referenceJsonPreview]);
 
       // Export Reference Fragrances as JSON
-      const handleExportJson = useCallback(() => {
+      const handleExportJson = useCallback(async action => {
         const payload = {
           exportedAt: new Date().toISOString(),
           taxonomyVersion: TAXONOMY_META.version,
@@ -4211,8 +4414,8 @@ Rules:
                 level: "family",
                 familyId: famId,
                 familyName: fam ? fam.name : famId,
-                subfamilyRef: null,
-                subfamilyName: null,
+                facetRef: null,
+                facetName: null,
                 secondaryTargetKeys: r.secondaryTargetKeys || [],
                 targetKeys: getReferenceTargetKeys(r),
                 familyIds: getReferenceFamilies(r).map(family => family.id),
@@ -4229,11 +4432,11 @@ Rules:
             } else {
               const entry = SUB_LOOKUP[r.targetKey];
               return {
-                level: "subfamily",
+                level: "facet",
                 familyId: entry ? entry.family.id : null,
                 familyName: entry ? entry.family.name : null,
-                subfamilyRef: r.targetKey,
-                subfamilyName: entry ? entry.sub.name : r.targetKey,
+                facetRef: r.targetKey,
+                facetName: entry ? entry.sub.name : r.targetKey,
                 secondaryTargetKeys: r.secondaryTargetKeys || [],
                 targetKeys: getReferenceTargetKeys(r),
                 familyIds: getReferenceFamilies(r).map(family => family.id),
@@ -4251,7 +4454,19 @@ Rules:
           })
         };
 
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const json = JSON.stringify(payload, null, 2);
+        if (action === "copy") {
+          try {
+            await navigator.clipboard.writeText(json);
+            setReferenceExportCopied(true);
+            setTimeout(() => setReferenceExportCopied(false), 1800);
+          } catch {
+            console.warn("Clipboard write unavailable in this browser.");
+          }
+          return;
+        }
+
+        const blob = new Blob([json], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -4273,16 +4488,21 @@ Rules:
               window.alert("No valid fragrance entries found in the JSON.");
               return;
             }
-            if (skippedCount > 0) {
+            if (skippedCount > 0 && normalized.length < 2) {
               window.alert(
                 `${skippedCount} entr${skippedCount === 1 ? "y was" : "ies were"} skipped. Include a fragrance name.`
               );
             }
 
+            if (normalized.length > 1) {
+              setActiveView("references");
+              setReferenceEditId(null);
+            }
+
             setReferences(prev => {
               const existingKeys = new Set(prev.map(p => `${p.targetKey || ""}::${p.url || ""}::${p.name || ""}`));
               const fresh = normalized.filter(n => !existingKeys.has(`${n.targetKey || ""}::${n.url || ""}::${n.name || ""}`));
-              if (fresh[0]) setReferenceEditId(fresh[0].id);
+              if (fresh[0] && normalized.length === 1) setReferenceEditId(fresh[0].id);
               return fresh.length > 0 ? [...fresh, ...prev] : prev;
             });
           } catch (err) {
@@ -4489,7 +4709,7 @@ Rules:
         [wants.size, descriptorHits, shownHitCount]
       );
 
-      // Search across Subfamilies, Families, Materials, Object Smells, and Saved Reference Fragrances
+      // Search across Facets, Families, Materials, Object Smells, and Saved Reference Fragrances
       const searchResults = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         if (q.length < 2) return [];
@@ -4724,6 +4944,15 @@ Rules:
                   onChange={handleImportJson}
                   className="hidden"
                 />
+                <button
+                  type="button"
+                  onClick={handleImport}
+                  aria-label="Import JSON"
+                  title="Import JSON"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-borderline bg-white text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                </button>
                 <details
                   ref={jsonDbMenuRef}
                   className="relative"
@@ -4737,20 +4966,20 @@ Rules:
                   <div className="absolute right-0 z-50 mt-1.5 w-44 rounded-lg border border-borderline bg-white p-1 shadow-lg">
                     <button
                       type="button"
-                      onClick={handleImport}
-                      className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
-                    >
-                      <i className="fa-solid fa-file-import pr-1" aria-hidden="true"></i> Import
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => {
                         jsonDbMenuRef.current.open = false;
-                        handleExportJson();
+                        handleExportJson("download");
                       }}
                       className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
                     >
-                      <i className="fa-solid fa-file-export pr-1" aria-hidden="true"></i> Export
+                      <i className="fa-solid fa-file-export pr-1" aria-hidden="true"></i> Download JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportJson("copy")}
+                      className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                    >
+                      <i className="fa-regular fa-copy pr-1" aria-hidden="true"></i> {referenceExportCopied ? "Copied" : "Copy JSON"}
                     </button>
                     <button
                       type="button"
@@ -4791,7 +5020,7 @@ Rules:
                 Olfactive Map
               </h1>
               <p className="mt-1 max-w-4xl text-sm text-mutedink">
-                {TAXONOMY_META.familyCount} families and {TAXONOMY_META.subfamilyCount} subfamilies ordered so every boundary is a real olfactory transition.
+                {TAXONOMY_META.familyCount} families and {TAXONOMY_META.subfamilyCount} facets ordered so every boundary is a real olfactory transition.
               </p>
             </div>
             */}
@@ -5101,9 +5330,11 @@ Rules:
                         </>
                       ) : (
                         <p className="text-xs text-mutedink">
+                          { /* 
                           Inner band: {TAXONOMY_META.familyCount} families. <br />
-                          Outer band: {TAXONOMY_META.subfamilyCount} subfamilies. <br />
+                          Outer band: {TAXONOMY_META.subfamilyCount} facets. <br />
                           Click a family to zoom, or a facet to inspect and attach reference fragrances.
+                          */ }
                         </p>
                       )}
                     </div>
@@ -5112,7 +5343,7 @@ Rules:
                   {/* Right Column: Inspector Panel */}
                   <div className="w-full min-w-0 flex-1">
                     {selectedSubEntry ? (
-                      <SubfamilyInspector
+                      <FacetInspector
                         family={selectedSubEntry.family}
                         sub={selectedSubEntry.sub}
                         wants={wants}
@@ -5210,7 +5441,7 @@ Rules:
                 <footer className="space-y-3 border-t border-borderline pt-6">
                   <ReferenceClassificationPrompt />
                   <p className="text-[11px] leading-relaxed text-mutedink pt-2">
-                    Families, subfamily boundaries and descriptor vocabulary derive from{" "}
+                    Families, facet boundaries and descriptor vocabulary derive from{" "}
                     <a
                       href={TAXONOMY_META.source.url}
                       target="_blank"
@@ -5247,7 +5478,7 @@ Rules:
 
           {referenceEditId && referenceEditDraft && (
             <ModalShell
-              title="Edit reference fragrance"
+              title="Edit"
               subtitle={references.find(reference => reference.id === referenceEditId)?.name || "Reference"}
               ariaLabel="Edit reference fragrance"
               onClose={() => {
@@ -5344,15 +5575,60 @@ Rules:
                       </select>
                     </div>
                   </label>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    Notes (comma-separated)
-                    <input
-                      type="text"
-                      value={referenceEditDraft.notesText}
-                      onChange={event => setReferenceEditDraft(prev => ({ ...prev, notesText: event.target.value }))}
-                      className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
-                    />
-                  </label>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Notes</span>
+                      <div className="inline-flex rounded-lg border border-borderline bg-parchment/60 p-0.5" role="group" aria-label="Note entry format">
+                        <button
+                          type="button"
+                          onClick={() => setReferenceEditDraft(prev => ({ ...prev, notesMode: "pyramid" }))}
+                          aria-pressed={referenceEditDraft.notesMode === "pyramid"}
+                          className={`h-7 rounded-md px-2.5 text-xs ${referenceEditDraft.notesMode === "pyramid" ? "bg-white font-semibold text-ink shadow-sm" : "text-mutedink hover:text-ink"}`}
+                        >
+                          Pyramid
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReferenceEditDraft(prev => ({ ...prev, notesMode: "all" }))}
+                          aria-pressed={referenceEditDraft.notesMode === "all"}
+                          className={`h-7 rounded-md px-2.5 text-xs ${referenceEditDraft.notesMode === "all" ? "bg-white font-semibold text-ink shadow-sm" : "text-mutedink hover:text-ink"}`}
+                        >
+                          All notes
+                        </button>
+                      </div>
+                    </div>
+                    {referenceEditDraft.notesMode === "pyramid" ? (
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        {[
+                          ["topNotesText", "Top", "Bergamot, Apple"],
+                          ["heartNotesText", "Heart", "Rose, Ceylon tea"],
+                          ["baseNotesText", "Base", "Musk, Oakmoss"]
+                        ].map(([field, label, placeholder]) => (
+                          <label key={field} className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+                            {label} notes
+                            <textarea
+                              rows={2}
+                              value={referenceEditDraft[field]}
+                              onChange={event => setReferenceEditDraft(prev => ({ ...prev, [field]: event.target.value }))}
+                              placeholder={placeholder}
+                              className="mt-1 w-full resize-y rounded-md border border-borderline bg-white px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-ink placeholder:text-stone-400"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+                        All notes
+                        <textarea
+                          rows={3}
+                          value={referenceEditDraft.notesText}
+                          onChange={event => setReferenceEditDraft(prev => ({ ...prev, notesText: event.target.value }))}
+                          placeholder="Bergamot, Rose, Musk, Oakmoss"
+                          className="mt-1 w-full resize-y rounded-md border border-borderline bg-white px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-ink placeholder:text-stone-400"
+                        />
+                      </label>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
                       <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
@@ -5492,6 +5768,14 @@ Rules:
                 <>
                   <button
                     type="button"
+                    onClick={handleDeleteAllReferences}
+                    disabled={references.length === 0}
+                    className="mr-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <i className="fa-solid fa-trash" aria-hidden="true"></i> Delete
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setJsonEditorOpen(false)}
                     className="h-9 rounded-lg border border-borderline bg-white px-4 text-xs font-medium text-mutedink hover:text-ink"
                   >
@@ -5499,10 +5783,17 @@ Rules:
                   </button>
                   <button
                     type="button"
+                    onClick={handleOpenJsonEditor}
+                    className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleSaveJsonEditor}
                     className="h-9 rounded-lg bg-ink px-4 text-xs font-medium text-white shadow-sm transition-opacity hover:opacity-90"
                   >
-                    Save DB
+                    Save
                   </button>
                 </>
               }
@@ -5515,13 +5806,6 @@ Rules:
                         className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
                       >
                         Format JSON
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleOpenJsonEditor}
-                        className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
-                      >
-                        Reset to current
                       </button>
                       <button
                         type="button"
