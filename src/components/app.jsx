@@ -1,3 +1,4 @@
+    const GENDER_FILTER_OPTIONS = ["Masculine", "Feminine", "Unisex"];
     const { useState, useMemo, useEffect, useRef, useCallback } = React;
 
     // =========================================================================
@@ -24,7 +25,7 @@
       const [wants, setWants] = useState(new Set());
       const [searchQuery, setSearchQuery] = useState("");
       const [hideEmpty, setHideEmpty] = useState(false);
-      const [genderFilter, setGenderFilter] = useState("All");
+      const [genderFilters, setGenderFilters] = useState(GENDER_FILTER_OPTIONS);
       const [jsonEditorOpen, setJsonEditorOpen] = useState(false);
       const [jsonEditorText, setJsonEditorText] = useState("");
       const [jsonEditorError, setJsonEditorError] = useState("");
@@ -38,8 +39,8 @@
       }, [theme]);
 
       const filteredReferences = useMemo(
-        () => filterReferencesByGender(references, genderFilter),
-        [references, genderFilter]
+        () => filterReferencesByGender(references, genderFilters),
+        [references, genderFilters]
       );
 
       const referencesByTarget = useMemo(
@@ -435,7 +436,7 @@
 
           setReferences(normalized);
           if (hideEmpty) {
-            const nextMap = buildReferencesByTarget(filterReferencesByGender(normalized, genderFilter));
+            const nextMap = buildReferencesByTarget(filterReferencesByGender(normalized, genderFilters));
             clearHiddenSelection(nextMap);
           }
           setJsonEditorError("");
@@ -443,7 +444,7 @@
         } catch (err) {
           setJsonEditorError(err.message || "Could not parse JSON.");
         }
-      }, [jsonEditorText, references, hideEmpty, genderFilter, clearHiddenSelection]);
+      }, [jsonEditorText, references, hideEmpty, genderFilters, clearHiddenSelection]);
 
       const handleImport = useCallback(async () => {
         jsonDbMenuRef.current.open = false;
@@ -670,10 +671,10 @@
         }
       }, [hideEmpty, referencesByTarget, clearHiddenSelection]);
 
-      const handleChangeGenderFilter = useCallback(nextGender => {
-        setGenderFilter(nextGender);
+      const handleChangeGenderFilter = useCallback(nextGenders => {
+        setGenderFilters(nextGenders);
         if (hideEmpty) {
-          const nextMap = buildReferencesByTarget(filterReferencesByGender(references, nextGender));
+          const nextMap = buildReferencesByTarget(filterReferencesByGender(references, nextGenders));
           clearHiddenSelection(nextMap);
         }
       }, [hideEmpty, references, clearHiddenSelection]);
@@ -690,8 +691,8 @@
         if (!targetFamily) return;
 
         if (hideEmpty && !hasFamilyReferences(targetFamily, referencesByTarget)) {
-          if (genderFilter !== "All" && hasFamilyReferences(targetFamily, buildReferencesByTarget(references))) {
-            setGenderFilter("All");
+          if (genderFilters.length !== GENDER_FILTER_OPTIONS.length && hasFamilyReferences(targetFamily, buildReferencesByTarget(references))) {
+            setGenderFilters(GENDER_FILTER_OPTIONS);
           } else {
             setHideEmpty(false);
           }
@@ -706,7 +707,7 @@
           setFocus({ kind: "family", id: targetFamily.id });
         }
         window.scrollTo?.({ top: 0, behavior: "smooth" });
-      }, [hideEmpty, genderFilter, references, referencesByTarget]);
+      }, [hideEmpty, genderFilters, references, referencesByTarget]);
 
       const handleOpenBrand = useCallback(brand => {
         setReferenceBrandFilter(brand.trim());
@@ -863,7 +864,8 @@
                 colorMode={colorMode}
                 setColorMode={setColorMode}
                 activeAxisObj={activeAxisObj}
-                genderFilter={genderFilter}
+                genderOptions={GENDER_FILTER_OPTIONS}
+                genderFilters={genderFilters}
                 onChangeGenderFilter={handleChangeGenderFilter}
                 hideEmpty={hideEmpty}
                 onToggleHideEmpty={handleToggleHideEmpty}

@@ -2,7 +2,8 @@ function WheelView({
   colorMode,
   setColorMode,
   activeAxisObj,
-  genderFilter,
+  genderOptions,
+  genderFilters,
   onChangeGenderFilter,
   hideEmpty,
   onToggleHideEmpty,
@@ -42,6 +43,13 @@ function WheelView({
   shownHitCount,
   onClearWants
 }) {
+  const handleToggleGender = gender => {
+    const selected = genderFilters.includes(gender)
+      ? genderFilters.filter(value => value !== gender)
+      : [...genderFilters, gender];
+    onChangeGenderFilter(selected);
+  };
+
   return (
     <>
       <div className="rounded-2xl border border-borderline bg-white p-4 shadow-sm space-y-3">
@@ -125,37 +133,21 @@ function WheelView({
             Filter by
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
-            <label className="relative inline-flex items-center">
-              <span className="sr-only">Filter by gender</span>
-              <span className="pointer-events-none absolute left-3 z-10 inline-flex h-full items-center">
-                <GenderIcon gender={genderFilter} />
-              </span>
-              <SelectControl
-                variant="unstyled"
-                aria-label="Filter by gender"
-                value={genderFilter}
-                onChange={event => onChangeGenderFilter(event.target.value)}
-                className={`h-7 cursor-pointer appearance-none rounded-full border pr-7 text-xs transition-colors focus:outline-none ${genderFilter !== "All"
-                  ? `border-ink bg-ink font-medium text-white ${genderFilter === "Unisex" ? "pl-9" : genderFilter === "Feminine" ? "pl-7" : "pl-8"}`
-                  : "border-borderline bg-white pl-9 text-mutedink hover:border-ink/40 hover:text-ink"
-                  }`}
-              >
-                <option value="All" className="bg-white text-ink">All</option>
-                <option value="Masculine" className="bg-white text-ink">Masculine</option>
-                <option value="Feminine" className="bg-white text-ink">Feminine</option>
-                <option value="Unisex" className="bg-white text-ink">Unisex</option>
-              </SelectControl>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                className={`pointer-events-none absolute right-2.5 h-3 w-3 ${genderFilter !== "All" ? "text-white" : "text-mutedink"}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
-              </svg>
-            </label>
+            <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1">
+              {genderOptions.map(gender => (
+                <ToggleButton
+                  key={gender}
+                  variant="custom"
+                  active={genderFilters.includes(gender)}
+                  onClick={() => handleToggleGender(gender)}
+                  activeClassName="border-ink bg-ink font-medium text-white"
+                  inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
+                  className="rounded-full border px-2.5 py-1 text-[10px] transition-colors"
+                >
+                  {gender}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
             <span className="mx-1 h-4 w-px bg-borderline" aria-hidden="true" />
             <ToggleButton
               onClick={onToggleHideEmpty}

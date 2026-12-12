@@ -25,10 +25,10 @@
       ].filter(key => typeof key === "string" && (key.startsWith("family:") || SUB_LOOKUP[key])))];
     }
 
-    function filterReferencesByGender(items, genderFilter) {
+    function filterReferencesByGender(items, genderFilters) {
       const list = Array.isArray(items) ? items : [];
-      if (String(genderFilter).toLowerCase() === "all") return list;
-      return list.filter(item => (item.gender || "Unisex") === genderFilter);
+      const selectedGenders = Array.isArray(genderFilters) ? genderFilters : [];
+      return list.filter(item => selectedGenders.includes(item.gender || "Unisex"));
     }
 
     function buildReferencesByTarget(items) {
@@ -969,7 +969,16 @@
       );
     }
 
-    function MultiColorSelect({ value, onChange, options, allLabel, ariaLabel }) {
+    function MultiSelectDropdown({
+      value,
+      onChange,
+      options,
+      allLabel,
+      ariaLabel,
+      selectedLabel = "option",
+      searchPlaceholder = "Search options…",
+      emptyMessage = "No matching options"
+    }) {
       const [open, setOpen] = useState(false);
       const [query, setQuery] = useState("");
       const containerRef = useRef(null);
@@ -1013,7 +1022,7 @@
             <span className="min-w-0 flex-1 truncate">
               {selectedValues.length === 0
                 ? allLabel
-                : `${selectedValues.length} facet${selectedValues.length === 1 ? "" : "s"} selected`}
+                : `${selectedValues.length} ${selectedLabel}${selectedValues.length === 1 ? "" : "s"} selected`}
             </span>
             <svg
               aria-hidden="true"
@@ -1034,7 +1043,7 @@
                 aria-label={`Search ${ariaLabel.toLowerCase()}`}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder="Search facets…"
+                placeholder={searchPlaceholder}
                 className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
               />
               <div role="listbox" aria-label={ariaLabel} aria-multiselectable="true" className="max-h-56 overflow-y-auto">
@@ -1072,7 +1081,7 @@
                   );
                 })}
                 {matchingOptions.length === 0 && (
-                  <p className="px-2.5 py-2 text-[10px] text-mutedink">No matching facets</p>
+                  <p className="px-2.5 py-2 text-[10px] text-mutedink">{emptyMessage}</p>
                 )}
               </div>
             </div>
@@ -1083,10 +1092,11 @@
 
     function ReferenceFragranceView({ references, onUpdateReference, onRemoveReference, onOpenTarget, onOpenBrand, brandFilter = "", onBrandFilterChange, onEditReference, initialEditingId, onInitialEditConsumed }) {
       const [query, setQuery] = useState("");
-      const [gender, setGender] = useState("All");
+      const [genders, setGenders] = useState([]);
       const [familyId, setFamilyId] = useState("all");
       const [facetRefs, setFacetRefs] = useState([]);
-      const [sortBy, setSortBy] = useState("name");
+      const [sortBy, setSortBy] = useState("default");
+      const [sortDirection, setSortDirection] = useState("asc");
       const [viewMode, setViewMode] = useState("cards");
       const brandFilterInitialized = useRef(false);
 
@@ -1129,11 +1139,32 @@
         )?.value || "all"
         : "all";
 
+      const getSortValue = item => {
+        if (sortBy === "brand") return item.brand || "";
+        if (sortBy === "gender") return item.gender || "Unisex";
+        if (sortBy === "family") {
+          const { familyEntries, facetEntries } = getReferenceTaxonomyEntries(item);
+          return familyEntries.length + facetEntries.length;
+        }
+        return item.name || "";
+      };
+
+      const compareReferenceRows = (a, b) => {
+        const direction = sortDirection === "asc" ? 1 : -1;
+        const aValue = getSortValue(a.item);
+        const bValue = getSortValue(b.item);
+        const primary = sortBy === "family"
+          ? aValue - bValue
+          : aValue.localeCompare(bValue, undefined, { sensitivity: "base" });
+        if (primary !== 0) return primary * direction;
+        return (a.item.name || "").localeCompare(b.item.name || "", undefined, { sensitivity: "base" }) * direction;
+      };
+
       const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         const rows = referenceEntries.filter(({ item, family, sub }) => {
           if (brandFilter && (item.brand || "").trim().toLocaleLowerCase() !== brandFilter.trim().toLocaleLowerCase()) return false;
-          if (gender !== "All" && (item.gender || "Unisex") !== gender) return false;
+          if (genders.length > 0 && !genders.includes(item.gender || "Unisex")) return false;
           const associatedFamilies = getReferenceFamilies(item);
           const targetKeys = getReferenceTargetKeys(item);
           if (familyId !== "all" && !associatedFamilies.some(associated => associated.id === familyId)) return false;
@@ -1161,20 +1192,16 @@
             getReferenceFamilies(b.item).length === 0 &&
           !brandFilter &&
             !query &&
-            gender === "All" &&
+            genders.length === 0 &&
             familyId === "all" &&
             facetRefs.length === 0 &&
-            sortBy === "name") {
+            sortBy === "default") {
             return (b.item.addedAt || "").localeCompare(a.item.addedAt || "") ||
               a.item.name.localeCompare(b.item.name);
           }
-          if (sortBy === "brand") {
-            return (a.item.brand || "").localeCompare(b.item.brand || "") ||
-              a.item.name.localeCompare(b.item.name);
-          }
-          return a.item.name.localeCompare(b.item.name);
+          return compareReferenceRows(a, b);
         });
-      }, [referenceEntries, query, brandFilter, gender, familyId, facetRefs, sortBy]);
+      }, [referenceEntries, query, brandFilter, genders, familyId, facetRefs, sortBy, sortDirection]);
 
       const deduplicatedList = useMemo(() => {
         const unique = new Map();
@@ -1186,14 +1213,8 @@
             unique.set(key, row);
           }
         }
-        return [...unique.values()].sort((a, b) => {
-          if (sortBy === "brand") {
-            return (a.item.brand || "").localeCompare(b.item.brand || "", undefined, { sensitivity: "base" }) ||
-              (a.item.name || "").localeCompare(b.item.name || "", undefined, { sensitivity: "base" });
-          }
-          return (a.item.name || "").localeCompare(b.item.name || "", undefined, { sensitivity: "base" });
-        });
-      }, [filtered, sortBy]);
+        return [...unique.values()].sort(compareReferenceRows);
+      }, [filtered, sortBy, sortDirection]);
 
       const groupedByFamily = useMemo(() => {
         const groups = new Map();
@@ -1222,23 +1243,22 @@
 
       const clearFilters = () => {
         setQuery("");
-        setGender("All");
+        setGenders([]);
         setFamilyId("all");
         setFacetRefs([]);
-        setSortBy("name");
         onBrandFilterChange?.("");
       };
 
       const hasActiveFilters =
-        query || brandFilter || gender !== "All" || familyId !== "all" || facetRefs.length > 0 ||
-        sortBy !== "name";
+        query || brandFilter || genders.length > 0 || familyId !== "all" || facetRefs.length > 0;
 
       const handleSelectBrand = brand => {
         setQuery("");
-        setGender("All");
+        setGenders([]);
         setFamilyId("all");
         setFacetRefs([]);
-        setSortBy("name");
+        setSortBy("default");
+        setSortDirection("asc");
         setViewMode("list");
         onOpenBrand?.(brand);
       };
@@ -1248,10 +1268,11 @@
         brandFilterInitialized.current = true;
         if (brandFilter) {
           setQuery("");
-          setGender("All");
+          setGenders([]);
           setFamilyId("all");
           setFacetRefs([]);
-          setSortBy("name");
+          setSortBy("default");
+          setSortDirection("asc");
           setViewMode("list");
         }
       }, [brandFilter]);
@@ -1264,6 +1285,33 @@
           onInitialEditConsumed?.();
         }
       }, [initialEditingId, references, onEditReference, onInitialEditConsumed]);
+
+      const handleSort = key => {
+        if (sortBy === key) {
+          setSortDirection(current => current === "asc" ? "desc" : "asc");
+        } else {
+          setSortBy(key);
+          setSortDirection("asc");
+        }
+      };
+
+      const sortableHeader = (label, key) => (
+        <button
+          type="button"
+          onClick={() => handleSort(key)}
+          aria-pressed={sortBy === key}
+          aria-label={`Sort by ${label}${sortBy === key ? `, ${sortDirection}ending` : ""}`}
+          className="inline-flex cursor-pointer items-center gap-1 text-left hover:text-ink"
+        >
+          {label}
+          {sortBy === key && (
+            <i
+              className={`fa-solid ${sortDirection === "asc" ? "fa-arrow-up" : "fa-arrow-down"}`}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+      );
 
       return (
         <div className="space-y-4">
@@ -1317,12 +1365,19 @@
               </div>
               <label className="block">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Gender</span>
-                <SelectControl value={gender} onChange={e => setGender(e.target.value)} className="mt-1">
-                  <option value="All">All</option>
-                  <option value="Masculine">Masculine</option>
-                  <option value="Feminine">Feminine</option>
-                  <option value="Unisex">Unisex</option>
-                </SelectControl>
+                <MultiSelectDropdown
+                  ariaLabel="Filter by gender"
+                  value={genders}
+                  onChange={setGenders}
+                  allLabel="All genders"
+                  selectedLabel="gender"
+                  searchPlaceholder="Search genders…"
+                  emptyMessage="No matching genders"
+                  options={["Masculine", "Feminine", "Unisex"].map(genderOption => ({
+                    value: genderOption,
+                    label: genderOption
+                  }))}
+                />
               </label>
               <div className="block">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Family</span>
@@ -1343,7 +1398,7 @@
               </div>
               <div className="block">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Facets</span>
-                <MultiColorSelect
+                <MultiSelectDropdown
                   ariaLabel="Filter by facets"
                   value={facetRefs}
                   onChange={setFacetRefs}
@@ -1356,7 +1411,7 @@
                 />
               </div>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="mt-3 flex items-center gap-2">
               <ToggleButtonGroup label="Reference view" className="inline-flex rounded-lg border border-borderline bg-parchment/60 p-0.5">
                 <ToggleButton
                   variant="segment"
@@ -1375,13 +1430,6 @@
                   <span className="ml-1.5">List</span>
                 </ToggleButton>
               </ToggleButtonGroup>
-              <label className="flex items-center gap-2 text-xs text-mutedink">
-                Sort
-                <SelectControl variant="compact" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                  <option value="name">Name</option>
-                  <option value="brand">Brand</option>
-                </SelectControl>
-              </label>
             </div>
           </div>
 
@@ -1395,10 +1443,10 @@
               <div className="overflow-x-auto rounded-2xl border border-borderline bg-white shadow-sm">
                 <div className="min-w-[640px]">
                   <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_4.5rem] gap-3 border-b border-borderline bg-parchment/60 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    <span>Fragrance</span>
-                    <span>Brand</span>
-                    <span>Gender</span>
-                    <span>Families / facets</span>
+                    {sortableHeader("Fragrance", "name")}
+                    {sortableHeader("Brand", "brand")}
+                    {sortableHeader("Gender", "gender")}
+                    {sortableHeader("Families / facets", "family")}
                     <span className="text-right">Actions</span>
                   </div>
                   <div className="divide-y divide-borderline">
