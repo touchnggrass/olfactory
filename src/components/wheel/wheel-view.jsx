@@ -193,7 +193,7 @@ function WheelView({
             type="search"
             value={searchQuery}
             onChange={event => onSearchQueryChange(event.target.value)}
-            placeholder={`Find a family, facet, material (${TAXONOMY_META.materialCount}), or reference fragrance…`}
+            placeholder={`Find a family, facet, material (${TAXONOMY_COUNTS.materialCount}), or reference fragrance…`}
             className="search-input h-10 w-full rounded-lg border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-10 sm:pr-8"
           />
           {searchQuery && (
@@ -338,8 +338,8 @@ function WheelView({
             ) : (
               <p className="text-xs text-mutedink">
                 { /* 
-                Inner band: {TAXONOMY_META.familyCount} families. <br />
-                Outer band: {TAXONOMY_META.subfamilyCount} facets. <br />
+                Inner band: {TAXONOMY_COUNTS.familyCount} families. <br />
+                Outer band: {TAXONOMY_COUNTS.subfamilyCount} facets. <br />
                 Click a family to zoom, or a facet to inspect and attach reference fragrances.
                 */ }
               </p>

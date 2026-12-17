@@ -45,33 +45,36 @@ fields. If `notes` is missing or is not an object, ask for a corrected input.
    notes, accords, or product facts, and do not use outside sources. Treat the
    fragrance name and brand as identifiers, not olfactory evidence. Do not use
    the URL, image source, or gender as classification evidence.
-3. Choose the single best-supported primary family and one facet within that
-   family. Prefer a specific facet when the evidence supports it; otherwise
-   choose the closest defensible facet and lower confidence. Do not force a
-   secondary classification.
-4. Include a secondary family and facet only when the evidence supports a
-   distinct additional olfactory direction. The secondary facet must belong to
-   the secondary family. If there is no well-supported secondary direction,
-   set both secondary values to `null`.
-5. Set confidence to `high`, `medium`, or `low` based on the specificity and
-   strength of the supplied evidence. Sparse evidence must result in `low`
-   confidence and a caveat in `uncertainties`. Note meaningful competing
-   interpretations there as well.
+3. Return every family and facet that is meaningfully supported by the notes,
+   not just a primary and optional secondary. Rank families from most to least
+   predominant. Under each family, list its supported facets from most to
+   least predominant; keep each facet under its owning family and do not list
+   any facet more than once. Do not add weakly supported labels just to make
+   the list longer. A supported family may have an empty `facets` array if no
+   particular facet is defensible.
+4. For each family entry, set `confidence` to `high`, `medium`, or `low`
+   based on the specificity and strength of the evidence for that family and
+   its facets, and give a concise `rationale` connecting the supplied notes
+   to them. Sparse evidence must result in `low` confidence and a caveat in
+   `uncertainties`. Note meaningful competing interpretations there as well.
 
 Return only valid JSON with exactly this shape. Use exact taxonomy names,
-include no comments or Markdown fences, and do not repeat the taxonomy:
+include no comments or Markdown fences, and do not repeat the taxonomy. Array
+order communicates relative predominance; do not include numeric scores:
 
 {
-  "primaryFamily": "exact family name",
-  "primaryFacet": "exact facet name from that family",
-  "secondaryFamily": null,
-  "secondaryFacet": null,
-  "confidence": "medium",
-  "rationale": "Two or three concise sentences connecting the supplied evidence to the selected facet(s).",
+  "classifications": [
+    {
+      "family": "exact family name",
+      "facets": ["exact facet name from that family"],
+      "confidence": "medium",
+      "rationale": "Concise explanation connecting the supplied notes to this family and its facets."
+    }
+  ],
   "uncertainties": []
 }
 
-Use exactly one confidence value: `high`, `medium`, or `low`. Before responding,
-verify that the two secondary values are either both `null` or both populated,
-that each non-null facet belongs to its corresponding family, and that the
-output parses as JSON.
+Use exactly one confidence value per family entry: `high`, `medium`, or `low`.
+Before responding, verify that family entries are ordered by predominance, that
+each family's facets are ordered by predominance and belong to that family,
+that no family or facet is duplicated, and that the output parses as JSON.

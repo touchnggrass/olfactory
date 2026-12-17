@@ -34,11 +34,7 @@ const TAXONOMY_META = {
       bundleUrl: "https://www.purefumez.com/_next/static/chunks/app/(public)/(routes)/fragrance-wheel/page-a14ee19c6eccb6c5.js",
       fileName: "page-a14ee19c6eccb6c5.js"
     }
-  },
-  familyCount: 21,
-  subfamilyCount: 162,
-  materialCount: 294,
-  axisCount: 10
+  }
 };
 
 const AXES = [
@@ -397,6 +393,13 @@ const FAMILIES = [
     ]
   }
 ];
+
+const TAXONOMY_COUNTS = {
+  familyCount: FAMILIES.length,
+  subfamilyCount: FAMILIES.reduce((count, family) => count + family.subs.length, 0),
+  materialCount: new Set(FAMILIES.flatMap(family => family.subs.flatMap(sub => sub.materials))).size,
+  axisCount: AXES.length
+};
 
 const BRIDGES = [
   { a: "floral:3", b: "animalic:6", because: "indole, the same molecule in both" },

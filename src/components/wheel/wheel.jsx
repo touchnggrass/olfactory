@@ -490,7 +490,7 @@ function FragranceWheelSVG({
       >
         {/*
             <text x={400} y={374} fontSize={7} letterSpacing={1.6}>
-              {TAXONOMY_META.materialCount} MATERIALS
+              {TAXONOMY_COUNTS.materialCount} MATERIALS
             </text>
             */}
         <text x={400} y={391} fontSize={7} letterSpacing={1.6}>
@@ -501,7 +501,7 @@ function FragranceWheelSVG({
         </text>
         {/*
             <text x={400} y={425} fontSize={7} letterSpacing={1.6}>
-              {TAXONOMY_META.axisCount} AXES <i className="fa-solid fa-xmark" aria-hidden="true" /> 7 STEPS
+              {TAXONOMY_COUNTS.axisCount} AXES <i className="fa-solid fa-xmark" aria-hidden="true" /> 7 STEPS
             </text>
             */}
       </g>
