@@ -72,6 +72,32 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 
+.control-input,
+input.search-input {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  background-color: rgb(var(--color-surface));
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.control-input:hover,
+input.search-input:hover {
+  border-color: rgb(var(--color-muted) / 55%);
+}
+
+.control-input:focus,
+input.search-input:focus {
+  border-color: rgb(var(--color-ink));
+  background-color: rgb(var(--color-surface));
+  box-shadow: 0 0 0 3px rgb(var(--color-ink) / 8%);
+  outline: none;
+}
+
+input.search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+  opacity: 0.55;
+}
+
 :focus-visible {
   outline: 2px solid rgb(var(--color-ink));
   outline-offset: 3px;
@@ -263,7 +289,7 @@ summary {
   }
 
   input.search-input {
-    font-size: 12px;
+    font-size: 16px;
   }
 }
 

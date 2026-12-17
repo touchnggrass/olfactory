@@ -57,7 +57,7 @@ function ReferenceEditDialog({
             type="text"
             value={draft.name}
             onChange={event => setDraft(prev => ({ ...prev, name: event.target.value }))}
-            className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
+            className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
           />
         </label>
         <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
@@ -66,7 +66,7 @@ function ReferenceEditDialog({
             type="text"
             value={draft.brand}
             onChange={event => setDraft(prev => ({ ...prev, brand: event.target.value }))}
-            className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
+            className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
           />
         </label>
       </div>
@@ -76,7 +76,7 @@ function ReferenceEditDialog({
           type="url"
           value={draft.url}
           onChange={event => setDraft(prev => ({ ...prev, url: event.target.value }))}
-          className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
+          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
         />
       </label>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
@@ -85,7 +85,7 @@ function ReferenceEditDialog({
           type="url"
           value={draft.imageUrl}
           onChange={event => setDraft(prev => ({ ...prev, imageUrl: event.target.value }))}
-          className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
+          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
         />
       </label>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
@@ -98,7 +98,7 @@ function ReferenceEditDialog({
             variant="unstyled"
             value={draft.gender}
             onChange={event => setDraft(prev => ({ ...prev, gender: event.target.value }))}
-            className="h-8 w-full rounded-md border border-borderline bg-white pl-7 pr-2 text-xs font-normal normal-case tracking-normal text-ink"
+            className="control-input h-10 w-full rounded-lg border border-borderline bg-white pl-7 pr-3 text-sm font-normal normal-case tracking-normal text-ink"
           >
             <option value="Masculine">Masculine</option>
             <option value="Feminine">Feminine</option>
@@ -168,7 +168,7 @@ function ReferenceEditDialog({
             query={draft.familyQuery}
             onQueryChange={value => setDraft(prev => ({ ...prev, familyQuery: value }))}
             placeholder="Search families…"
-            inputClassName="mt-1 h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400"
+            inputClassName="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white text-sm text-ink placeholder:text-stone-400"
             listClassName="mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1"
             items={FAMILIES
               .filter(family => family.name.toLowerCase().includes((draft.familyQuery || "").trim().toLowerCase()))
@@ -202,7 +202,7 @@ function ReferenceEditDialog({
             query={draft.facetQuery}
             onQueryChange={value => setDraft(prev => ({ ...prev, facetQuery: value }))}
             placeholder="Search facets or families…"
-            inputClassName="mt-1 h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400"
+            inputClassName="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white text-sm text-ink placeholder:text-stone-400"
             listClassName="mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1"
             items={FLAT_SUBS
               .filter(({ family, sub }) => {

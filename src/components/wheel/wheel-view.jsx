@@ -190,11 +190,11 @@ function WheelView({
 
         <div className="relative max-w-lg">
           <input
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={event => onSearchQueryChange(event.target.value)}
             placeholder={`Find a family, facet, material (${TAXONOMY_META.materialCount}), or reference fragrance…`}
-            className="search-input h-11 w-full rounded-xl border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-9 sm:pr-8"
+            className="search-input h-10 w-full rounded-lg border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-10 sm:pr-8"
           />
           {searchQuery && (
             <button
@@ -203,7 +203,7 @@ function WheelView({
               aria-label="Clear search"
               className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-xs text-mutedink hover:text-ink sm:right-2.5 sm:h-auto sm:w-auto"
             >
-              ✕
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
             </button>
           )}
 
@@ -427,7 +427,7 @@ function WheelView({
         </div>
       </div>
 
-      <div className="pt-5" aria-hidden="true" />
+      <div className="pt-2" aria-hidden="true" />
 
       <DescriptorExplorer
         wants={wants}

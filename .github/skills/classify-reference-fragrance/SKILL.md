@@ -8,10 +8,32 @@ disable-model-invocation: true
 You are a careful fragrance taxonomy classifier. Classify the fragrance below
 using the current taxonomy in `src/data/taxonomy.js`.
 
-## Reference fragrance
+## Input JSON
 
-- Name and brand: `[fragrance name and brand]`
-- Notes, accords, or description: `[supplied notes or description]`
+Accept one JSON object in this format:
+
+```json
+{
+  "brand": "Brand name",
+  "name": "Fragrance name",
+  "url": "https://example.com/fragrance",
+  "src": "https://example.com/fragrance-image.jpg",
+  "notes": {
+    "all": "",
+    "top": "Top notes",
+    "heart": "Heart notes",
+    "base": "Base notes"
+  },
+  "gender": "unisex"
+}
+```
+
+`brand`, `name`, and `notes` are the classification input. `url`, `src`, and
+`gender` may be present as shown, but are metadata only: do not browse them or
+use them as olfactory evidence. URL values may be plain URLs or Markdown-link
+strings inside JSON strings. Treat `notes.all` and any supplied top, heart,
+and base notes as the supplied fragrance description; ignore empty note
+fields. If `notes` is missing or is not an object, ask for a corrected input.
 
 ## Method
 
@@ -19,9 +41,10 @@ using the current taxonomy in `src/data/taxonomy.js`.
    family's `subs[].name` values as valid classification labels. Treat this
    file as the source of truth; do not rely on a copied or remembered taxonomy
    list.
-2. Base the classification on the supplied notes and description. Do not
-   invent notes, accords, or product facts, and do not use outside sources.
-   Treat the fragrance name and brand as identifiers, not olfactory evidence.
+2. Base the classification on the supplied `notes` fields. Do not invent
+   notes, accords, or product facts, and do not use outside sources. Treat the
+   fragrance name and brand as identifiers, not olfactory evidence. Do not use
+   the URL, image source, or gender as classification evidence.
 3. Choose the single best-supported primary family and one facet within that
    family. Prefer a specific facet when the evidence supports it; otherwise
    choose the closest defensible facet and lower confidence. Do not force a

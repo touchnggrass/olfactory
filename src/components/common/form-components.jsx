@@ -55,7 +55,7 @@ function FamilyFacetSelector({
   placeholder = "Search families or facets…",
   showList = true,
   leadingColor,
-  inputClassName = "h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400",
+  inputClassName = "control-input h-10 w-full rounded-lg border border-borderline bg-white text-sm text-ink placeholder:text-stone-400",
   listClassName = "mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1",
   size = "md",
   emptyMessage = "No matching families or facets",
@@ -212,7 +212,7 @@ function ColorSelect({ value, onChange, options, allLabel, ariaLabel, searchable
           if (open) setSearchQuery("");
           setOpen(prev => !prev);
         }}
-        className="flex h-9 w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none"
+        className="flex h-10 w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none"
       >
         {selected?.color && (
           <span
@@ -244,7 +244,7 @@ function ColorSelect({ value, onChange, options, allLabel, ariaLabel, searchable
               value={searchQuery}
               onChange={event => setSearchQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              className="search-input mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
+              className="search-input mb-1 h-10 w-full rounded-lg border border-borderline px-2 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
             />
           )}
           <div role="listbox" aria-label={ariaLabel} className="max-h-64 overflow-y-auto">
@@ -362,7 +362,7 @@ function MultiSelectDropdown({
         aria-expanded={open}
         onClick={() => setOpen(prev => !prev)}
         title={displaySelectedValues ? selectedNames || allLabel : undefined}
-        className={`flex ${displaySelectedValues ? "min-h-9 py-1.5" : "h-9"} w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none`}
+        className={`flex ${displaySelectedValues ? "min-h-10 py-1.5" : "h-10"} w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none`}
       >
         <span className={`min-w-0 flex-1 ${displaySelectedValues ? "whitespace-normal break-words leading-tight" : "truncate"}`}>
           {displaySelectedValues
@@ -392,7 +392,7 @@ function MultiSelectDropdown({
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              className="search-input mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
+              className="search-input mb-1 h-10 w-full rounded-lg border border-borderline px-2 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
             />
           )}
           <div role="listbox" aria-label={ariaLabel} aria-multiselectable="true" className="max-h-56 overflow-y-auto">

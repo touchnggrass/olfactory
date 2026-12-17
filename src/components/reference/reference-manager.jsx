@@ -242,7 +242,14 @@
       return { normalized, skippedCount: list.length - normalized.length };
     }
 
-    function ReferenceFacetPills({ item, onOpenTarget, onUpdateReference, removable = true, compact = false }) {
+    function ReferenceFacetPills({
+      item,
+      onOpenTarget,
+      onUpdateReference,
+      removable = true,
+      compact = false,
+      separateFamilies = true
+    }) {
       const { familyEntries, facetEntries, orphanFacetEntries } =
         getReferenceTaxonomyEntries(item);
 
@@ -262,6 +269,7 @@
           items={items}
           compact={compact}
           showType={!compact}
+          separateFamilies={separateFamilies}
           onOpenTarget={onOpenTarget}
           onRemove={removable
             ? entry => {
@@ -636,7 +644,7 @@
                           )}
 
                           <div className="mt-2">
-                            <div className="flex flex-wrap items-center gap-1">
+                            <div className="flex flex-wrap flex-row items-center gap-1">
                               <div className="flex items-center gap-1.5">
                                 <span className="pr-1 text-[10px] text-mutedink">Facets</span>
                                 {availableFacets.length > 0 && (
@@ -663,6 +671,7 @@
                                   item={item}
                                   onOpenTarget={onOpenTarget}
                                   onUpdateReference={onUpdateReference}
+                                  separateFamilies={false}
                                 />
                               )}
                             </div>
@@ -1084,7 +1093,7 @@
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder="Name, brand, note, family, or facet"
-                  className="search-input mt-1 h-9 w-full rounded-lg border border-borderline bg-parchment/60 px-3 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none"
+                  className="search-input mt-1 h-10 w-full rounded-lg border border-borderline bg-parchment/60 px-3 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none"
                 />
               </label>
               <div className="block">

@@ -17,10 +17,10 @@ function FamilyFacetChip({
   const commonClass = variant === "plain"
     ? "inline-flex items-center gap-1.5 text-mutedink"
     : compact
-      ? "inline-flex h-auto min-h-6 items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-[10px] text-ink hover:border-ink/40 sm:h-6"
-      : "inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-[10px] text-ink transition-colors hover:border-ink/40";
+      ? "inline-flex h-auto min-h-6 items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-xs text-ink hover:border-ink/40 sm:h-6"
+      : "inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-xs text-ink transition-colors hover:border-ink/40";
   const removeWrapperClass =
-    "inline-flex max-w-full items-center overflow-hidden rounded-full border border-borderline bg-parchment text-[10px] text-ink";
+    "inline-flex max-w-full items-center overflow-hidden rounded-full border border-borderline bg-parchment text-xs text-ink";
   const content = (
     <>
       <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ backgroundColor: color || "#aaa" }} />
@@ -33,7 +33,7 @@ function FamilyFacetChip({
       type="button"
       onClick={onClick}
       title={title || `Open ${label} ${isFacet ? "facet" : "family"} on wheel`}
-      className={`${onRemove ? "inline-flex h-6 min-w-0 items-center gap-1.5 whitespace-nowrap px-2 hover:underline" : commonClass} ${className}`}
+      className={`${onRemove ? "inline-flex h-6 min-w-0 items-center gap-1.5 whitespace-nowrap px-2 text-xs hover:underline" : commonClass} ${className}`}
       {...selectionProps}
     >
       {content}
@@ -67,25 +67,50 @@ function FamilyFacetChipList({
   onRemove,
   compact = false,
   showType = false,
-  className = "flex max-w-full flex-wrap items-center gap-1"
+  separateFamilies = false,
+  className = ""
 }) {
   if (items.length === 0) return null;
+  const groupedItems = [];
+  if (separateFamilies) {
+    const groupsByFamily = new Map();
+    items.forEach(item => {
+      const familyId = item.family.id;
+      let group = groupsByFamily.get(familyId);
+      if (!group) {
+        group = { familyId, items: [] };
+        groupsByFamily.set(familyId, group);
+        groupedItems.push(group);
+      }
+      group.items.push(item);
+    });
+  }
+  const renderChip = item => {
+    const targetKey = item.sub ? item.sub.ref : `family:${item.family.id}`;
+    return (
+      <FamilyFacetChip
+        key={targetKey}
+        family={item.family}
+        sub={item.sub}
+        compact={compact}
+        showType={showType}
+        onClick={onOpenTarget ? () => onOpenTarget(targetKey) : undefined}
+        onRemove={onRemove ? () => onRemove(item) : undefined}
+      />
+    );
+  };
+
   return (
-    <div className={className}>
-      {items.map(item => {
-        const targetKey = item.sub ? item.sub.ref : `family:${item.family.id}`;
-        return (
-          <FamilyFacetChip
-            key={targetKey}
-            family={item.family}
-            sub={item.sub}
-            compact={compact}
-            showType={showType}
-            onClick={onOpenTarget ? () => onOpenTarget(targetKey) : undefined}
-            onRemove={onRemove ? () => onRemove(item) : undefined}
-          />
-        );
-      })}
+    <div className={`${separateFamilies
+      ? "flex max-w-full flex-col items-start gap-1"
+      : "flex max-w-full flex-wrap items-center gap-1"} ${className}`}>
+      {separateFamilies
+        ? groupedItems.map(group => (
+          <div key={group.familyId} className="flex max-w-full flex-wrap items-center gap-1">
+            {group.items.map(renderChip)}
+          </div>
+        ))
+        : items.map(renderChip)}
     </div>
   );
 }
