@@ -78,7 +78,7 @@ function FamilyFacetSelector({
         onFocus={onInputFocus}
         onChange={event => onQueryChange?.(event.target.value)}
         placeholder={placeholder}
-        className={`${leadingColor ? "pl-5.5 pr-2" : "px-2"} ${inputClassName} search-input`}
+        className={`${leadingColor ? "pl-6 pr-2" : "px-2"} ${inputClassName} search-input`}
       />
       {showList && (
         <div className={listClassName}>

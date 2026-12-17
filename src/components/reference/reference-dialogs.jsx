@@ -343,8 +343,12 @@ function ReferenceJsonEditorDialog({
   referenceCount,
   text,
   error,
+  status,
   copied,
+  conversionText,
   onTextChange,
+  onConversionTextChange,
+  onApplyConversions,
   onFormat,
   onCopy,
   onDeleteAll,
@@ -352,6 +356,10 @@ function ReferenceJsonEditorDialog({
   onSave,
   onClose
 }) {
+  const [migrationOpen, setMigrationOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (!open) setMigrationOpen(false);
+  }, [open]);
   if (!open) return null;
   return (
     <ModalShell
@@ -412,13 +420,69 @@ function ReferenceJsonEditorDialog({
           >
             {copied ? "Copied" : "Copy JSON"}
           </button>
+          <button
+            type="button"
+            onClick={() => setMigrationOpen(value => !value)}
+            aria-expanded={migrationOpen}
+            aria-controls="id-migration-panel"
+            className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
+          >
+            <i className="fa-solid fa-shuffle mr-1.5" aria-hidden="true" />
+            {migrationOpen ? "Hide ID migration" : "Migrate IDs"}
+          </button>
         </div>
         <span className="text-[11px] text-mutedink">
           Stored key: <code>{STORAGE_KEY}</code>
         </span>
       </div>
+      <section
+        id="id-migration-panel"
+        hidden={!migrationOpen}
+        className="space-y-2 rounded-xl border border-borderline bg-parchment/50 p-3"
+      >
+        <div>
+          <h3 className="text-xs font-semibold text-ink">Migrate IDs</h3>
+          <p className="mt-0.5 text-[11px] text-mutedink">
+            Apply a conversion table to the JSON below, review the result, then Save.
+          </p>
+        </div>
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+          Paste conversion table (JSON or CSV)
+          <textarea
+            value={conversionText}
+            onChange={onConversionTextChange}
+            rows={4}
+            spellCheck={false}
+            aria-label="Family and facet ID conversion table"
+            placeholder={'{\n  "families": { "old-family": "new-family" },\n  "facets": { "old-family:2": "new-family:4" }\n}'}
+            className="mt-1 w-full resize-y rounded-lg border border-borderline bg-white p-2 font-mono text-[11px] leading-relaxed text-ink"
+          />
+        </label>
+        <div className="grid gap-2 text-[10px] leading-relaxed text-mutedink sm:grid-cols-2">
+          <p>
+            <strong className="text-ink">Recommended JSON:</strong> map old IDs to current IDs in
+            <code> families </code> and <code> facets </code>. Facet refs use
+            <code> family-id:index</code>.
+          </p>
+          <p>
+            <strong className="text-ink">CSV alternative:</strong> use columns
+            <code> type,from,to</code>, then rows such as
+            <code> family,old-family,new-family</code> or
+            <code> facet,old-family:2,new-family:4</code>.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onApplyConversions}
+          disabled={!conversionText.trim()}
+          className="h-8 rounded-lg bg-ink px-3 text-xs font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Apply conversions to database
+        </button>
+        {status && <p role="status" className="text-xs text-green-800">{status}</p>}
+      </section>
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
           {error}
         </div>
       )}

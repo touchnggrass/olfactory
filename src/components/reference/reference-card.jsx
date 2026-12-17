@@ -51,12 +51,14 @@ function ReferenceCard({
               )}
             </div>
             <div className="flex flex-shrink-0 items-center gap-1">
+              {/*
               {item.url && (
                 <ReferenceSourceChip
                   source={item.source || "Source"}
                   href={item.url}
                 />
               )}
+              */}
               <button
                 type="button"
                 onClick={onEdit}

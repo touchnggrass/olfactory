@@ -59,11 +59,21 @@ editing. Do not invent supporting evidence.
    connection to another facet. Update a `CLASSICAL_ACCORDS` entry only when
    the new facet genuinely belongs in that accord; update refs for any existing
    facets whose IDs changed. Do not add speculative links.
+   If insertion or reordering changes any existing facet refs, create
+   `taxonomy-id-conversion.json` in the repository root from
+   `update-taxonomy/id-conversion-template.json`. Include every old-to-final
+   ref pair (for example, `"green:9": "green:10"`), and verify each destination
+   exists in the finished taxonomy. Do not include a mapping for the newly
+   added facet because it has no old ID. If no existing family IDs or facet
+   refs change, do not create a conversion file.
 5. Search for all uses of refs being changed, including taxonomy links,
    application data handling, and import/export paths. Saved and imported
-   fragrance records may contain facet refs: preserve their associations with
-   an explicit migration or compatibility mapping when necessary. Never
-   silently orphan or retarget those records. Avoid unrelated changes.
+   fragrance records may contain facet refs: provide the conversion file for
+   the JSON DB editor's **Migrate family / facet IDs** tool (JSON DB → Edit)
+   so users can preserve their associations. The editor accepts the canonical
+   JSON format and a CSV alternative (`type,from,to`); always create the JSON
+   conversion file. Never silently orphan or retarget records. Avoid unrelated
+   changes.
 6. Run the smallest relevant validation available in this repository. If there
    is no suitable test or validation command, perform focused checks that
    family array order matches ref suffixes, refs are unique, all bridges and

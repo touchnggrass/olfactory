@@ -1,6 +1,177 @@
 const GENDER_FILTER_OPTIONS = ["Masculine", "Feminine", "Unisex"];
 const { useState, useMemo, useEffect, useRef, useCallback } = React;
 
+function parseIdConversionTable(text) {
+  const input = text.trim().replace(/^\uFEFF/, "");
+  if (!input) throw new Error("Paste or import a conversion table first.");
+
+  const families = Object.create(null);
+  const facets = Object.create(null);
+  const addMapping = (kind, from, to) => {
+    if (typeof from !== "string" || !from.trim() || typeof to !== "string" || !to.trim()) {
+      throw new Error("Every conversion must have non-empty source and destination IDs.");
+    }
+    const source = from.trim();
+    const target = to.trim();
+    const map = kind === "family" ? families : facets;
+    if (Object.prototype.hasOwnProperty.call(map, source)) {
+      throw new Error(`The ${kind} ID "${source}" appears more than once in the conversion table.`);
+    }
+    if (kind === "family" && !FAMILIES.some(family => family.id === target)) {
+      throw new Error(`Destination family ID "${target}" does not exist in the current taxonomy.`);
+    }
+    if (kind === "facet" && !SUB_LOOKUP[target]) {
+      throw new Error(`Destination facet ref "${target}" does not exist in the current taxonomy.`);
+    }
+    map[source] = target;
+  };
+
+  if (input.startsWith("{")) {
+    let parsed;
+    try {
+      parsed = JSON.parse(input);
+    } catch (error) {
+      throw new Error(`Invalid conversion-table JSON: ${error.message}`);
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error('JSON conversion tables must be an object with "families" and/or "facets" maps.');
+    }
+    for (const [kind, field] of [["family", "families"], ["facet", "facets"]]) {
+      if (parsed[field] === undefined) continue;
+      const sourceMap = parsed[field];
+      if (!sourceMap || typeof sourceMap !== "object" || Array.isArray(sourceMap)) {
+        throw new Error(`The "${field}" conversion map must be an object of old IDs to new IDs.`);
+      }
+      for (const [from, to] of Object.entries(sourceMap)) {
+        addMapping(kind, from, to);
+      }
+    }
+  } else {
+    const parseRow = line => {
+      const cells = [];
+      let cell = "";
+      let quoted = false;
+      for (let index = 0; index < line.length; index += 1) {
+        const character = line[index];
+        if (character === '"') {
+          if (quoted && line[index + 1] === '"') {
+            cell += '"';
+            index += 1;
+          } else {
+            quoted = !quoted;
+          }
+        } else if (character === "," && !quoted) {
+          cells.push(cell.trim());
+          cell = "";
+        } else {
+          cell += character;
+        }
+      }
+      if (quoted) throw new Error("The conversion CSV contains an unclosed quoted field.");
+      cells.push(cell.trim());
+      return cells;
+    };
+    const rows = input.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const header = rows.length ? parseRow(rows[0]).map(value => value.toLowerCase()) : [];
+    if (header.join(",") !== "type,from,to") {
+      throw new Error('CSV tables must use the header "type,from,to".');
+    }
+    for (const row of rows.slice(1)) {
+      const [type, from, to, ...extra] = parseRow(row);
+      const normalizedType = typeof type === "string" ? type.toLowerCase() : "";
+      if (extra.length || !["family", "facet"].includes(normalizedType)) {
+        throw new Error(`Invalid conversion row "${row}". Use type "family" or "facet", then from and to IDs.`);
+      }
+      addMapping(normalizedType, from, to);
+    }
+  }
+
+  if (Object.keys(families).length + Object.keys(facets).length === 0) {
+    throw new Error("The conversion table must contain at least one family or facet mapping.");
+  }
+  return { families, facets };
+}
+
+function migrateReferenceDatabaseIds(database, conversions) {
+  const isPlainObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const references = Array.isArray(database)
+    ? database
+    : isPlainObject(database) && Array.isArray(database.references)
+      ? database.references
+      : null;
+  if (!references) {
+    throw new Error('The JSON database must be an array or an object with a "references" array.');
+  }
+
+  const migrateTargetKey = value => {
+    if (typeof value !== "string") return value;
+    if (value.startsWith("family:")) {
+      const oldId = value.slice("family:".length);
+      return conversions.families[oldId] ? `family:${conversions.families[oldId]}` : value;
+    }
+    return conversions.facets[value] || value;
+  };
+  const migrateFields = (value, field = "") => {
+    if (Array.isArray(value)) {
+      if (field === "familyIds") return value.map(id => conversions.families[id] || id);
+      if (field === "facetRefs") return value.map(ref => conversions.facets[ref] || ref);
+      if (["targetKeys", "secondaryTargetKeys"].includes(field)) return value.map(migrateTargetKey);
+      return value.map(item => migrateFields(item));
+    }
+    if (!isPlainObject(value)) {
+      if (["familyId", "primaryFamily"].includes(field) && typeof value === "string") {
+        return conversions.families[value] || value;
+      }
+      if (["facetRef", "subfamilyRef", "primaryFacet"].includes(field) && typeof value === "string") {
+        return conversions.facets[value] || value;
+      }
+      return field === "targetKey" ? migrateTargetKey(value) : value;
+    }
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [
+      key,
+      migrateFields(child, key)
+    ]));
+  };
+
+  let changedCount = 0;
+  const migratedReferences = references.map(reference => {
+    const migrated = migrateFields(reference);
+    if (JSON.stringify(migrated) !== JSON.stringify(reference)) changedCount += 1;
+    return migrated;
+  });
+  const migratedDatabase = Array.isArray(database)
+    ? migratedReferences
+    : { ...database, references: migratedReferences };
+  return { database: migratedDatabase, changedCount };
+}
+
+function hasUnresolvedReferenceIds(reference) {
+  if (!reference || typeof reference !== "object") return false;
+  const knownFamily = id => FAMILIES.some(family => family.id === id);
+  const knownFacet = ref => Boolean(SUB_LOOKUP[ref]);
+  const familyIds = [
+    ...(Array.isArray(reference.familyIds) ? reference.familyIds : []),
+    reference.familyId,
+    reference.primaryFamily
+  ].filter(id => typeof id === "string");
+  const facetRefs = [
+    ...(Array.isArray(reference.facetRefs) ? reference.facetRefs : []),
+    reference.facetRef,
+    reference.subfamilyRef,
+    reference.primaryFacet
+  ].filter(ref => typeof ref === "string");
+  const targetKeys = [
+    reference.targetKey,
+    ...(Array.isArray(reference.targetKeys) ? reference.targetKeys : []),
+    ...(Array.isArray(reference.secondaryTargetKeys) ? reference.secondaryTargetKeys : [])
+  ].filter(key => typeof key === "string" && key);
+  return familyIds.some(id => !knownFamily(id)) ||
+    facetRefs.some(ref => !knownFacet(ref)) ||
+    targetKeys.some(key => key.startsWith("family:")
+      ? !knownFamily(key.slice("family:".length))
+      : !knownFacet(key));
+}
+
 // =========================================================================
 // MAIN APPLICATION ROOT
 // =========================================================================
@@ -30,6 +201,8 @@ function App() {
   const [jsonEditorOpen, setJsonEditorOpen] = useState(false);
   const [jsonEditorText, setJsonEditorText] = useState("");
   const [jsonEditorError, setJsonEditorError] = useState("");
+  const [jsonEditorStatus, setJsonEditorStatus] = useState("");
+  const [idConversionText, setIdConversionText] = useState("");
   const [jsonEditorCopied, setJsonEditorCopied] = useState(false);
   const [pasteImportOpen, setPasteImportOpen] = useState(false);
   const [pasteImportText, setPasteImportText] = useState("");
@@ -68,8 +241,11 @@ function App() {
 
   useEffect(() => {
     if (
-      references.length !== storedReferences.length ||
-      storedReferences.some(item => typeof item?.concentration !== "string")
+      !storedReferences.some(hasUnresolvedReferenceIds) &&
+      (
+        references.length !== storedReferences.length ||
+        storedReferences.some(item => typeof item?.concentration !== "string")
+      )
     ) {
       setStoredReferences(references);
     }
@@ -416,17 +592,19 @@ function App() {
     const formatted = JSON.stringify(
       {
         taxonomyVersion: TAXONOMY_META.version,
-        totalReferenceFragrances: references.length,
-        references: references.map(formatReferenceForJsonDb)
+        totalReferenceFragrances: storedReferences.length,
+        references: storedReferences
       },
       null,
       2
     );
     setJsonEditorText(formatted);
     setJsonEditorError("");
+    setJsonEditorStatus("");
+    setIdConversionText("");
     setJsonEditorCopied(false);
     setJsonEditorOpen(true);
-  }, [references]);
+  }, [storedReferences]);
 
   const handleFormatJsonEditor = useCallback(() => {
     try {
@@ -447,6 +625,26 @@ function App() {
       setJsonEditorError("Clipboard write unavailable in this browser.");
     }
   }, [jsonEditorText]);
+
+  const handleApplyIdConversions = useCallback(() => {
+    try {
+      const conversions = parseIdConversionTable(idConversionText);
+      const database = JSON.parse(jsonEditorText);
+      const { database: migrated, changedCount } =
+        migrateReferenceDatabaseIds(database, conversions);
+      if (changedCount === 0) {
+        throw new Error("No saved IDs matched the conversion table. Check the source IDs and try again.");
+      }
+      setJsonEditorText(JSON.stringify(migrated, null, 2));
+      setJsonEditorError("");
+      setJsonEditorStatus(
+        `Updated IDs in ${changedCount} reference${changedCount === 1 ? "" : "s"}. Review the database, then Save to persist.`
+      );
+    } catch (error) {
+      setJsonEditorError(error.message || "Could not apply the conversion table.");
+      setJsonEditorStatus("");
+    }
+  }, [idConversionText, jsonEditorText]);
 
   const clearHiddenSelection = useCallback(targetMap => {
     if (focus.kind === "family") {
@@ -1213,11 +1411,20 @@ function App() {
         referenceCount={references.length}
         text={jsonEditorText}
         error={jsonEditorError}
+        status={jsonEditorStatus}
         copied={jsonEditorCopied}
+        conversionText={idConversionText}
         onTextChange={event => {
           setJsonEditorText(event.target.value);
           if (jsonEditorError) setJsonEditorError("");
+          if (jsonEditorStatus) setJsonEditorStatus("");
         }}
+        onConversionTextChange={event => {
+          setIdConversionText(event.target.value);
+          if (jsonEditorError) setJsonEditorError("");
+          if (jsonEditorStatus) setJsonEditorStatus("");
+        }}
+        onApplyConversions={handleApplyIdConversions}
         onFormat={handleFormatJsonEditor}
         onCopy={handleCopyJsonEditor}
         onDeleteAll={handleDeleteAllReferences}
