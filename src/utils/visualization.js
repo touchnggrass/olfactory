@@ -3,7 +3,7 @@
     // =========================================================================
 
     const FLAT_SUBS = FAMILIES.flatMap(f => f.subs.map(sub => ({ family: f, sub })));
-    const SUB_LOOKUP = Object.fromEntries(FLAT_SUBS.map(item => [item.sub.ref, item]));
+    var SUB_LOOKUP = Object.fromEntries(FLAT_SUBS.map(item => [item.sub.ref, item]));
     const FAMILY_LOOKUP = Object.fromEntries(FAMILIES.map(family => [family.id, family]));
     const FAMILY_REF_LOOKUP = Object.fromEntries(FAMILIES.map(family => [`family:${family.id}`, family]));
     const FAMILY_INDEX = Object.fromEntries(FAMILIES.map((family, index) => [family.id, index]));

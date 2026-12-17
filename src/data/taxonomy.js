@@ -19,9 +19,8 @@
     }
 
     const TAXONOMY_META = {
-      source: 
-      sources: [
-        {
+      sources: {
+        osmo: {
           name: "The Osmo Scent Taxonomy",
           author: "Osmo Labs, PBC",
           url: "https://github.com/osmoai/taxonomy",
@@ -29,13 +28,13 @@
           license: "ODC-ODbL 1.0",
           licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/"
         },
-        {
+        purefumez: {
           name: "PureFumez Fragrance Wheel",
           url: "https://www.purefumez.com/fragrance-wheel",
           bundleUrl: "https://www.purefumez.com/_next/static/chunks/app/(public)/(routes)/fragrance-wheel/page-a14ee19c6eccb6c5.js",
           fileName: "page-a14ee19c6eccb6c5.js"
         }
-      ],
+      },
       familyCount: 21,
       subfamilyCount: 162,
       materialCount: 294,

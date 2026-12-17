@@ -46,6 +46,8 @@ function WheelView({
   shownHitCount,
   onClearWants
 }) {
+  const { osmo, purefumez } = TAXONOMY_META.sources;
+
   const handleToggleGender = gender => {
     const selected = genderFilters.includes(gender)
       ? genderFilters.filter(value => value !== gender)
@@ -443,31 +445,31 @@ function WheelView({
         <p className="text-[11px] leading-relaxed text-mutedink pt-2">
           Families, facet boundaries and descriptor vocabulary derive from{" "}
           <a
-            href={TAXONOMY_META.source.url}
+            href={osmo.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 hover:text-ink"
           >
-            {TAXONOMY_META.source.name}
+            {osmo.name}
           </a>{" "}
-          v{TAXONOMY_META.source.version} by {TAXONOMY_META.source.author}, used under{" "}
+          v{osmo.version} by {osmo.author}, used under{" "}
           <a
-            href={TAXONOMY_META.source.licenseUrl}
+            href={osmo.licenseUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 hover:text-ink"
           >
-            {TAXONOMY_META.source.license}
+            {osmo.license}
           </a>
           .<br />{" "}
           Fragrance wheel and facets derived from{" "}
           <a
-            href="https://www.purefumez.com/fragrance-wheel"
+            href={purefumez.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 hover:text-ink"
           >
-            Purefumez Fragrance Wheel
+            {purefumez.name}
           </a>
           .
         </p>

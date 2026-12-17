@@ -64,9 +64,9 @@ classical accords, swatch colors, and any newly introduced data.
   every facet ref matches its family ID and zero-based position after edits.
   Update bridge and accord references when necessary, and verify every target.
 - Recompute `TAXONOMY_META` counts using the repository's existing counting
-  convention. Preserve the existing `TAXONOMY_META.source` object and its
-  attribution; the UI reads its fields directly. Update `TAXONOMY_META.sources`
-  entry for the PureFumez source, without duplicates:
+  convention. Preserve the named entries and attributions in
+  `TAXONOMY_META.sources`; the UI reads their fields directly. Update the
+  `purefumez` source entry without duplicates:
 
   ```js
   {
