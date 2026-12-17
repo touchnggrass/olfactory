@@ -137,8 +137,8 @@ function WheelView({
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mutedink">
             Filter by
           </span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1">
+          <div className="flex flex-wrap flex-w-row-m-col gap-1.5">
+            <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1 mr-2">
               <TogglePill
                 active={genderOptions.every(gender => genderFilters.includes(gender))}
                 onClick={() => onChangeGenderFilter(genderOptions)}
@@ -155,42 +155,43 @@ function WheelView({
                 />
               ))}
             </ToggleButtonGroup>
-            <span className="mx-1 h-4 w-px bg-borderline" aria-hidden="true" />
-            <ToggleButton
-              onClick={onToggleHideEmpty}
-              active={hideEmpty}
-              variant="custom"
-              title={hideEmpty ? `${emptyFamilyCount} empty families hidden` : `${emptyFamilyCount} empty families visible`}
-              activeClassName="border-ink bg-ink font-medium text-white"
-              inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
-            >
-              <i
-                className={`fa-solid ${hideEmpty ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
-                aria-hidden="true"
-              />
-              <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${hideEmpty ? "bg-white/20 text-white" : "bg-parchment text-ink"}`}>
-                {emptyFamilyCount}
-              </span>
-            </ToggleButton>
-            <ToggleButton
-              onClick={onToggleHideEmptyFacets}
-              active={hideEmptyFacets}
-              variant="custom"
-              title={hideEmptyFacets ? `${emptyFacetCount} facets without examples hidden` : `${emptyFacetCount} facets without examples visible`}
-              aria-label={`${hideEmptyFacets ? "Show" : "Hide"} facets without examples (${emptyFacetCount})`}
-              activeClassName="border-ink bg-ink font-medium text-white"
-              inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
-            >
-              <i
-                className={`fa-solid ${hideEmptyFacets ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
-                aria-hidden="true"
-              />
-              <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${hideEmptyFacets ? "bg-white/20 text-white" : "bg-parchment text-ink"}`}>
-                {emptyFacetCount}
-              </span>
-            </ToggleButton>
+            <div className="flex flex-wrap gap-1.5">
+              <ToggleButton
+                onClick={onToggleHideEmpty}
+                active={hideEmpty}
+                variant="custom"
+                title={hideEmpty ? `${emptyFamilyCount} empty families hidden` : `${emptyFamilyCount} empty families visible`}
+                activeClassName="border-ink bg-ink font-medium text-white"
+                inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
+              >
+                <i
+                  className={`fa-solid ${hideEmpty ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
+                  aria-hidden="true"
+                />
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${hideEmpty ? "bg-white/20 text-white" : "bg-parchment text-ink"}`}>
+                  {emptyFamilyCount}
+                </span>
+              </ToggleButton>
+              <ToggleButton
+                onClick={onToggleHideEmptyFacets}
+                active={hideEmptyFacets}
+                variant="custom"
+                title={hideEmptyFacets ? `${emptyFacetCount} facets without examples hidden` : `${emptyFacetCount} facets without examples visible`}
+                aria-label={`${hideEmptyFacets ? "Show" : "Hide"} facets without examples (${emptyFacetCount})`}
+                activeClassName="border-ink bg-ink font-medium text-white"
+                inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
+              >
+                <i
+                  className={`fa-solid ${hideEmptyFacets ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
+                  aria-hidden="true"
+                />
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${hideEmptyFacets ? "bg-white/20 text-white" : "bg-parchment text-ink"}`}>
+                  {emptyFacetCount}
+                </span>
+              </ToggleButton>
+            </div>
           </div>
         </div>
 

@@ -1648,7 +1648,7 @@ const FAMILIES = [
         ref: "fruity:7",
         name: "Tropical",
         note: "sun-hot pulp: mango, passion fruit, pineapple",
-        materials: ["mango", "passion fruit", "pineapple", "allyl hexanoate"],
+        materials: ["mango", "passion fruit", "pineapple", "lychee", "allyl hexanoate"],
         objectSmells: [], scores: [1, 3, 2, 3, -1, -2, 2, 2, 0, 1],
         state: ["fresh"], qualia: ["sticky", "sulfurous"], taste: [], scenes: ["beach", "summer"], effects: ["wild", "comforting"], colorAssociation: [{ color: "yellow", weight: 0.7 }, { color: "orange", weight: 0.6 }]
       },
