@@ -580,7 +580,6 @@
                                     {item.name}
                                   </h5>
                                 )}
-                                <ReferenceSourceChip source={item.source} href={item.url} />
                               </div>
                               {item.brand && (
                                 <BrandChip
@@ -596,6 +595,12 @@
                             </div>
 
                             <div className="flex items-center gap-1 flex-shrink-0">
+                              {item.url && (
+                                <ReferenceSourceChip
+                                  source={item.source || "Source"}
+                                  href={item.url}
+                                />
+                              )}
                               <button
                                 type="button"
                                 onClick={() => onEditReference ? onEditReference(item.id) : startEditing(item)}
@@ -1079,7 +1084,7 @@
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder="Name, brand, note, family, or facet"
-                  className="mt-1 h-9 w-full rounded-lg border border-borderline bg-parchment/60 px-3 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none"
+                  className="search-input mt-1 h-9 w-full rounded-lg border border-borderline bg-parchment/60 px-3 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none"
                 />
               </label>
               <div className="block">
@@ -1211,7 +1216,7 @@
                     </button>
                   </div>
                 </div>
-                <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_4.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
+                <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_7.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
                   <span>Fragrance & brand</span>
                   <span>Gender</span>
                   <span>Families & facets</span>

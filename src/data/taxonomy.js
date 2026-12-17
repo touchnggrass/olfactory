@@ -27,9 +27,9 @@
         license: "ODC-ODbL 1.0",
         licenseUrl: "https://opendatacommons.org/licenses/odbl/1-0/"
       },
-      familyCount: 20,
-      subfamilyCount: 159,
-      materialCount: 291,
+      familyCount: 21,
+      subfamilyCount: 162,
+      materialCount: 294,
       axisCount: 10
     };
 
@@ -311,7 +311,7 @@
         ]
       },
       {
-        id: "domestic", name: "Domestic / Human", description: "The made world close to the body: soap, linen, paper, wax. Most people's most familiar smells, and almost never mapped.", seamIn: "aldehydic → soap: the same molecules, now in a bar", hue: 235, chroma: 0.03, colorAssociation: [{ color: "white", weight: 0.8 }, { color: "ivory", weight: 0.5 }, { color: "blue", weight: 0.2 }],
+        id: "domestic", name: "Domestic / Human", description: "The made world close to the body: soap, linen, paper, wax. Most people's most familiar smells, and almost never mapped.", seamIn: "linen/cotton → tea leaf: dry woven fibre passes into dried infusion", hue: 235, chroma: 0.03, colorAssociation: [{ color: "white", weight: 0.8 }, { color: "ivory", weight: 0.5 }, { color: "blue", weight: 0.2 }],
         subs: [
           { ref: "domestic:0", name: "Soap", note: "the classic soapy accord: aldehyde, lavender, musk", materials: ["aldehyde C-12"], objectSmells: ["soap accord", "soap base"], scores: [0, 0, 0, 0, 1, -1, 1, 2, 1, -2], state: ["refined"], qualia: ["waxy", "aldehydic"], taste: [], scenes: ["bathroom"], effects: ["clinical", "comforting"], colorAssociation: [{ color: "white", weight: 0.9 }] },
           { ref: "domestic:1", name: "Laundry / Detergent", note: "hot cotton and white musk", materials: ["laundry musk"], objectSmells: ["detergent accord", "fabric base"], scores: [1, 1, 0, 1, -1, -1, 2, 2, 2, -2], state: ["synthetic"], qualia: ["gauzy"], taste: [], scenes: ["bathroom", "bedroom"], effects: ["comforting", "modern"], colorAssociation: [{ color: "white", weight: 0.8 }, { color: "blue", weight: 0.3 }] },
@@ -324,7 +324,16 @@
         ]
       },
       {
-        id: "herbal", name: "Herbal / Aromatic", description: "The kitchen garden, the hillside and the apothecary. The spine of the fougère.", seamIn: "soap → lavender: soapy lavender is not a coincidence, it is a formula", hue: 150, chroma: 0.095, colorAssociation: [{ color: "green", weight: 0.7 }, { color: "olive", weight: 0.5 }, { color: "silver", weight: 0.3 }],
+        id: "tea", name: "Tea", description: "Dried and processed tea leaf, from pale floral infusions to oxidized, tannic and smoke-cured depths.", seamIn: "dry linen → oxidized tea: the leaf keeps the household's muted, woven register", hue: 38, chroma: 0.09, colorAssociation: [{ color: "green", weight: 0.5 }, { color: "amber", weight: 0.7 }, { color: "beige", weight: 0.5 }],
+        subs: [
+          { ref: "tea:0", name: "White Tea", note: "delicate dried leaf, soft hay and pale floral air", materials: ["white tea absolute"], objectSmells: ["white tea accord", "tea note"], scores: [-1, 0, 0, 0, -1, -1, -1, 2, 0, -1], state: ["dried"], qualia: ["gauzy"], taste: [], scenes: ["kitchen", "dawn"], effects: ["meditative"], colorAssociation: [{ color: "ivory", weight: 0.7 }, { color: "beige", weight: 0.4 }, { color: "white", weight: 0.3 }] },
+          { ref: "tea:1", name: "Green Tea", note: "dry bitter leaf, smoke at a distance", materials: ["green tea absolute"], objectSmells: ["matcha accord", "tea note"], scores: [0, -1, 0, -1, 1, 1, 0, 0, 1, -1], state: ["dried"], qualia: ["dusty"], taste: ["astringent"], scenes: ["kitchen", "dawn"], effects: ["meditative", "modern"], colorAssociation: [{ color: "green", weight: 0.6 }, { color: "beige", weight: 0.4 }] },
+          { ref: "tea:2", name: "Black Tea", note: "dry oxidized leaf: malty, tannic and faintly smoky", materials: ["black tea absolute"], objectSmells: ["black tea accord", "tea note"], scores: [1, 1, -1, 0, 1, 2, 0, -1, 2, 1], state: ["oxidized"], qualia: ["dusty", "smoky"], taste: ["astringent"], scenes: ["kitchen", "dawn"], effects: ["meditative", "austere"], colorAssociation: [{ color: "amber", weight: 0.7 }, { color: "brown", weight: 0.6 }, { color: "beige", weight: 0.3 }] },
+          { ref: "tea:3", name: "Smoked Tea", note: "tea leaf cured over wood smoke: lapsang souchong's resinous, phenolic depth", materials: ["lapsang souchong tea", "guaiacol"], objectSmells: ["smoked tea accord", "tea note"], scores: [1, 2, -2, -1, 2, 2, 1, -2, 2, 1], state: ["cured"], qualia: ["smoky", "phenolic"], taste: ["astringent"], scenes: ["kitchen", "forest", "winter"], effects: ["austere", "mysterious"], colorAssociation: [{ color: "brown", weight: 0.8 }, { color: "black", weight: 0.6 }, { color: "amber", weight: 0.3 }] }
+        ]
+      },
+      {
+        id: "herbal", name: "Herbal / Aromatic", description: "The kitchen garden, the hillside and the apothecary. The spine of the fougère.", seamIn: "tea leaf → lavender: dried garden matter opens into aromatic herbs", hue: 150, chroma: 0.095, colorAssociation: [{ color: "green", weight: 0.7 }, { color: "olive", weight: 0.5 }, { color: "silver", weight: 0.3 }],
         subs: [
           { ref: "herbal:0", name: "Minty", note: "cold enough to feel on the skin, not just smell", materials: ["peppermint", "spearmint", "menthol", "cornmint"], objectSmells: [], scores: [-2, -3, 1, 0, 3, 0, 2, 2, -2, -2], state: ["fresh"], qualia: ["camphorous"], taste: ["pungent"], scenes: ["garden", "winter"], effects: ["animating", "refreshing"], colorAssociation: [{ color: "green", weight: 0.7 }, { color: "olive", weight: 0.5 }, { color: "silver", weight: 0.3 }] },
           { ref: "herbal:1", name: "Camphoraceous", note: "eucalyptus and camphor: the sinus-opening lift", materials: ["camphor", "eucalyptus", "cajeput"], objectSmells: [], scores: [-1, -2, -1, -1, 3, 1, 2, 1, -1, -2], state: ["fresh"], qualia: ["camphorous", "terpenic"], taste: [], scenes: ["bathroom", "laboratory"], effects: ["animating", "clinical"], colorAssociation: [{ color: "green", weight: 0.7 }, { color: "olive", weight: 0.5 }, { color: "silver", weight: 0.3 }] },
@@ -348,12 +357,11 @@
           { ref: "green:4", name: "Violet Leaf", note: "damp leaf and cucumber skin", materials: ["violet leaf absolute", "nonadienal"], objectSmells: ["violet leaf accord"], scores: [-1, -1, 2, -1, 1, 0, 0, 0, 0, 0], state: ["living"], qualia: ["metallic", "gauzy"], taste: [], scenes: ["garden", "rain"], effects: ["meditative", "modern"], colorAssociation: [{ color: "green", weight: 0.7 }, { color: "violet", weight: 0.3 }] },
           { ref: "green:5", name: "Fig Leaf", note: "milky green: coconut, sap and bitterness at once", materials: ["fig leaf absolute", "stemone"], objectSmells: ["fig accord"], scores: [0, 0, 2, 0, 1, 0, 1, 0, 1, 0], state: ["living"], qualia: ["milky", "green-sap"], taste: [], scenes: ["garden", "summer"], effects: ["meditative"], colorAssociation: [{ color: "green", weight: 0.7 }, { color: "white", weight: 0.4 }] },
           { ref: "green:6", name: "Tomato Leaf", note: "hot green with a metallic sting", materials: ["tomato stem", "methyl jasmonate"], objectSmells: ["tomato leaf accord"], scores: [0, 1, 2, -1, 2, 1, 1, 0, 0, 1], state: ["living"], qualia: ["green-sap", "metallic"], taste: [], scenes: ["garden", "summer"], effects: ["wild", "nostalgic"], colorAssociation: [{ color: "green", weight: 0.9 }, { color: "yellow", weight: 0.3 }, { color: "white", weight: 0.2 }] },
-          { ref: "green:7", name: "Cucumber", note: "cold water in a vegetable", materials: ["nonadienal"], objectSmells: ["cucumber accord", "melon-green note"], scores: [-2, -2, 3, 0, 1, -1, 1, 1, -2, -1], state: ["living"], qualia: ["gauzy"], taste: [], scenes: ["garden", "summer"], effects: ["refreshing", "clinical"], colorAssociation: [{ color: "green", weight: 0.9 }, { color: "yellow", weight: 0.3 }, { color: "white", weight: 0.2 }] },
-          { ref: "green:8", name: "Green Tea", note: "dry bitter leaf, smoke at a distance", materials: ["green tea absolute"], objectSmells: ["matcha accord", "tea note"], scores: [0, -1, 0, -1, 1, 1, 0, 0, 1, -1], state: ["dried"], qualia: ["dusty"], taste: ["astringent"], scenes: ["kitchen", "dawn"], effects: ["meditative", "modern"], colorAssociation: [{ color: "green", weight: 0.6 }, { color: "beige", weight: 0.4 }] }
+          { ref: "green:7", name: "Cucumber", note: "cold water in a vegetable", materials: ["nonadienal"], objectSmells: ["cucumber accord", "melon-green note"], scores: [-2, -2, 3, 0, 1, -1, 1, 1, -2, -1], state: ["living"], qualia: ["gauzy"], taste: [], scenes: ["garden", "summer"], effects: ["refreshing", "clinical"], colorAssociation: [{ color: "green", weight: 0.9 }, { color: "yellow", weight: 0.3 }, { color: "white", weight: 0.2 }] }
         ]
       },
       {
-        id: "citrus", name: "Citrus", description: "Zest and peel — the most volatile family, gone in twenty minutes and worth every one of them.", seamIn: "green tea → bergamot: bitterness moves from leaf to peel", hue: 102, chroma: 0.155, colorAssociation: [{ color: "yellow", weight: 0.9 }, { color: "orange", weight: 0.5 }, { color: "green", weight: 0.3 }],
+        id: "citrus", name: "Citrus", description: "Zest and peel — the most volatile family, gone in twenty minutes and worth every one of them.", seamIn: "cucumber → bergamot: bitterness moves from green leaf to peel", hue: 102, chroma: 0.155, colorAssociation: [{ color: "yellow", weight: 0.9 }, { color: "orange", weight: 0.5 }, { color: "green", weight: 0.3 }],
         subs: [
           { ref: "citrus:0", name: "Lemon", note: "cold sharp zest: the sound a knife makes", materials: ["lemon oil", "citral", "lemon terpenes"], objectSmells: [], scores: [-3, -2, 2, 0, 3, 0, 3, 3, -3, -2], state: ["fresh"], qualia: ["terpenic"], taste: ["sour"], scenes: ["kitchen", "summer"], effects: ["refreshing", "animating"], colorAssociation: [{ color: "yellow", weight: 1 }] },
           { ref: "citrus:1", name: "Lime", note: "greener, more bitter, faintly sulfurous", materials: ["lime oil", "lime distilled", "lime terpenes"], objectSmells: [], scores: [-3, -2, 2, -1, 3, 0, 3, 2, -3, -1], state: ["fresh"], qualia: ["terpenic"], taste: ["sour"], scenes: ["bar", "summer"], effects: ["animating"], colorAssociation: [{ color: "green", weight: 0.7 }, { color: "yellow", weight: 0.6 }] },
@@ -431,6 +439,12 @@
       { a: "domestic:5", b: "sweet:3", because: "beeswax is in both" },
       { a: "herbal:8", b: "resinous:7", because: "hay-apple, shared" },
       { a: "green:7", b: "marine:5", because: "nonadienal reads as water" },
+      { a: "tea:1", b: "tea:2", because: "green and black tea share the dried leaf character but differ in oxidation" },
+      { a: "tea:0", b: "herbal:8", because: "white tea's delicate dried leaf meets chamomile's hay-apple herb" },
+      { a: "tea:3", b: "roasted:4", because: "smoked tea shares wood-smoke phenolics" },
+      { a: "tea:1", b: "green:1", because: "green tea and crushed leaf share a cool, bitter leaf register" },
+      { a: "tea:2", b: "domestic:3", because: "dry black tea and paper share tannin, pulp and oxidized dry fibre" },
+      { a: "tea:2", b: "fermented:3", because: "black tea and malt both become dry, malty and tannic through processing" },
       { a: "green:5", b: "lactonic:2", because: "fig milk and coconut milk" },
       { a: "citrus:5", b: "fruity:5", because: "thiols at trace level" },
       { a: "citrus:7", b: "green:1", because: "the leaf of the fruit tree" }

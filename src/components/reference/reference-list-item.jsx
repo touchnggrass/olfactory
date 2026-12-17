@@ -8,9 +8,9 @@ function ReferenceListItem({
 }) {
   return (
     <div
-      className="relative grid gap-3 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_4.5rem] sm:items-center sm:px-4"
+      className="relative grid gap-3 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_7.5rem] sm:items-center sm:px-4"
     >
-      <div className="flex min-w-0 items-center gap-3 pr-24 sm:pr-0">
+      <div className="flex min-w-0 items-center gap-3 pr-36 sm:pr-0">
         <span className="flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded border border-borderline bg-parchment text-[8px] text-mutedink dark-white-bg">
           <FragranceImage
             src={item.imageUrl}
@@ -28,13 +28,13 @@ function ReferenceListItem({
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="break-words font-semibold leading-snug text-ink underline-offset-2 hover:underline"
+              className="block break-words font-semibold leading-snug text-ink underline-offset-2 hover:underline"
               title={item.name}
             >
               {item.name}
             </a>
           ) : (
-            <span className="break-words font-semibold leading-snug text-ink" title={item.name}>
+            <span className="block break-words font-semibold leading-snug text-ink" title={item.name}>
               {item.name}
             </span>
           )}
@@ -64,6 +64,13 @@ function ReferenceListItem({
         />
       </div>
       <div className="absolute right-3 top-3 flex gap-1 sm:static sm:justify-end">
+        {item.url && (
+          <ReferenceSourceChip
+            source={item.source || "Source"}
+            href={item.url}
+            className="h-11 w-11 sm:h-9 sm:w-9"
+          />
+        )}
         <button
           type="button"
           onClick={onEdit}

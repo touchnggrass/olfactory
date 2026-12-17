@@ -48,6 +48,12 @@ function ReferenceCard({
               )}
             </div>
             <div className="flex flex-shrink-0 items-center gap-1">
+              {item.url && (
+                <ReferenceSourceChip
+                  source={item.source || "Source"}
+                  href={item.url}
+                />
+              )}
               <button
                 type="button"
                 onClick={onEdit}
@@ -70,13 +76,6 @@ function ReferenceCard({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <GenderChip gender={item.gender || "Unisex"} className="text-xs" />
-            {item.url && (
-              <ReferenceSourceChip
-                source={item.source || "Source"}
-                href={item.url}
-                className="h-6 leading-none"
-              />
-            )}
           </div>
         </div>
       </div>

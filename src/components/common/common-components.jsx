@@ -173,16 +173,20 @@ function GenderChip({
 }
 
 function ReferenceSourceChip({ source = "Source", href, className = "" }) {
-  const sourceClass = source === "Parfumo"
-    ? "bg-stone-100 text-stone-700 hover:bg-stone-200"
-    : "bg-amber-50 text-amber-800 hover:bg-amber-100";
-  const chipClass = `inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${sourceClass} ${className}`;
-  return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={chipClass}>
-      {source}
+  if (!href) return null;
+  const label = `Open ${source} reference`;
+  const chipClass = `inline-flex h-8 w-8 items-center justify-center rounded-md text-mutedink hover:bg-stone-100 hover:text-ink ${className}`;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      title={label}
+      className={chipClass}
+    >
+      <i className="fa-solid fa-spray-can-sparkles" aria-hidden="true" />
     </a>
-  ) : (
-    <span className={chipClass}>{source}</span>
   );
 }
 

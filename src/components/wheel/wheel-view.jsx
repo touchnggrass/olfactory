@@ -192,7 +192,7 @@ function WheelView({
             value={searchQuery}
             onChange={event => onSearchQueryChange(event.target.value)}
             placeholder={`Find a family, facet, material (${TAXONOMY_META.materialCount}), or reference fragrance…`}
-            className="h-11 w-full rounded-xl border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-9 sm:pr-8"
+            className="search-input h-11 w-full rounded-xl border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-9 sm:pr-8"
           />
           {searchQuery && (
             <button

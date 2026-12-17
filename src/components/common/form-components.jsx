@@ -78,7 +78,7 @@ function FamilyFacetSelector({
         onFocus={onInputFocus}
         onChange={event => onQueryChange?.(event.target.value)}
         placeholder={placeholder}
-        className={`${leadingColor ? "pl-5.5 pr-2" : "px-2"} ${inputClassName}`}
+        className={`${leadingColor ? "pl-5.5 pr-2" : "px-2"} ${inputClassName} search-input`}
       />
       {showList && (
         <div className={listClassName}>
@@ -244,7 +244,7 @@ function ColorSelect({ value, onChange, options, allLabel, ariaLabel, searchable
               value={searchQuery}
               onChange={event => setSearchQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
+              className="search-input mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
             />
           )}
           <div role="listbox" aria-label={ariaLabel} className="max-h-64 overflow-y-auto">
@@ -392,7 +392,7 @@ function MultiSelectDropdown({
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder={searchPlaceholder}
-              className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
+              className="search-input mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
             />
           )}
           <div role="listbox" aria-label={ariaLabel} aria-multiselectable="true" className="max-h-56 overflow-y-auto">

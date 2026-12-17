@@ -34,9 +34,17 @@
       const [pasteImportOpen, setPasteImportOpen] = useState(false);
       const [pasteImportText, setPasteImportText] = useState("");
       const [pasteImportError, setPasteImportError] = useState("");
+      const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
       const [references, setReferences] = useStoredState(STORAGE_KEY, []);
       const fileInputRef = useRef(null);
       const jsonDbMenuRef = useRef(null);
+      const mobileJsonDbMenuRef = useRef(null);
+
+      const closeUtilityMenus = useCallback(() => {
+        if (jsonDbMenuRef.current) jsonDbMenuRef.current.open = false;
+        if (mobileJsonDbMenuRef.current) mobileJsonDbMenuRef.current.open = false;
+        setMobileToolsOpen(false);
+      }, []);
 
       useEffect(() => {
         document.documentElement.dataset.theme = theme;
@@ -465,9 +473,9 @@
       }, [jsonEditorText, references, hideEmpty, genderFilters, clearHiddenSelection]);
 
       const handleImportFile = useCallback(() => {
-        jsonDbMenuRef.current.open = false;
+        closeUtilityMenus();
         fileInputRef.current?.click();
-      }, []);
+      }, [closeUtilityMenus]);
 
       const handleReadClipboardForImport = useCallback(async () => {
         try {
@@ -770,18 +778,21 @@
           {/* Top Navigation Bar (Purefumez branding and auth completely removed) */}
           <header className="sticky top-0 z-40 border-b border-borderline bg-parchment/95 backdrop-blur pt-[env(safe-area-inset-top)]">
             <div className="responsive-header mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 py-2 sm:gap-4 sm:px-6 sm:py-3">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <div>
-                  <span className="font-editorial text-lg font-semibold tracking-tight text-ink">
+                  <span className="font-editorial text-base font-semibold tracking-tight text-ink sm:text-lg">
                     <a href="/">Olfactive Map</a>
                   </span>
                 </div>
-                <ToggleButtonGroup label="Application view" className="inline-flex items-center rounded-lg bg-parchment p-1">
+                <ToggleButtonGroup label="Main navigation" className="inline-flex flex-shrink-0 items-center rounded-lg bg-parchment p-1">
                   <ToggleButton
                     variant="custom"
-                    onClick={() => setActiveView("wheel")}
+                    onClick={() => {
+                      setActiveView("wheel");
+                      setMobileToolsOpen(false);
+                    }}
                     active={activeView === "wheel"}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                    className="rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs"
                     activeClassName="bg-white text-ink shadow-sm"
                     inactiveClassName="text-mutedink hover:text-ink"
                   >
@@ -789,38 +800,33 @@
                   </ToggleButton>
                   <ToggleButton
                     variant="custom"
-                    onClick={() => setActiveView("references")}
+                    onClick={() => {
+                      setActiveView("references");
+                      setMobileToolsOpen(false);
+                    }}
                     active={activeView === "references"}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                    className="rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs"
                     activeClassName="bg-white text-ink shadow-sm"
                     inactiveClassName="text-mutedink hover:text-ink"
                   >
                     {references.length === 1 ? "Reference" : "References"} <strong className="font-semibold text-ink">{references.length}</strong>
                   </ToggleButton>
+                  <ToggleButton
+                    variant="custom"
+                    onClick={() => setMobileToolsOpen(current => !current)}
+                    active={mobileToolsOpen}
+                    aria-label="Tools"
+                    aria-expanded={mobileToolsOpen}
+                    className="inline-flex items-center rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:hidden"
+                    activeClassName="bg-white text-ink shadow-sm"
+                    inactiveClassName="text-mutedink hover:text-ink"
+                  >
+                    <i className="fa-solid fa-ellipsis" aria-hidden="true" />
+                  </ToggleButton>
                 </ToggleButtonGroup>
               </div>
 
-              <div className="responsive-header-actions flex flex-wrap items-center justify-end gap-2">
-                <ToggleButton
-                  onClick={() => setTheme(current => current === "dark" ? "light" : "dark")}
-                  aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                  active={theme === "dark"}
-                  variant="custom"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-                >
-                  {theme === "dark" ? (
-                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <circle cx="12" cy="12" r="4" />
-                      <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-                    </svg>
-                  ) : (
-                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" />
-                    </svg>
-                  )}
-                  {theme === "dark" ? "Light" : "Dark"}
-                </ToggleButton>
-
+              <div className={`responsive-header-actions ${mobileToolsOpen ? "flex" : "hidden"} flex-wrap items-center justify-between gap-2 sm:flex sm:justify-end`}>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -828,69 +834,170 @@
                   onChange={handleImportJson}
                   className="hidden"
                 />
-                <button
-                  type="button"
-                  onClick={() => {
-                    jsonDbMenuRef.current.open = false;
-                    setPasteImportText("");
-                    setPasteImportError("");
-                    setPasteImportOpen(true);
-                  }}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-                >
-                  <i className="fa-regular fa-clipboard" aria-hidden="true" />
-                  Paste JSON
-                </button>
-                <button
-                  type="button"
-                  onClick={handleImportFile}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-                >
-                  <i className="fa-solid fa-file-import" aria-hidden="true" />
-                  Import file
-                </button>
-                <details
-                  ref={jsonDbMenuRef}
-                  className="relative"
-                >
-                  <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
-                    JSON DB {/* <strong className="font-semibold text-ink">{references.length}</strong> */}
-                    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
-                    </svg>
-                  </summary>
-                  <div className="absolute right-0 z-50 mt-1.5 w-44 rounded-lg border border-borderline bg-white p-1 shadow-lg">
+                <div className="hidden flex-wrap items-center justify-end gap-2 sm:flex">
+                  <ToggleButton
+                    onClick={() => setTheme(current => current === "dark" ? "light" : "dark")}
+                    aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                    active={theme === "dark"}
+                    variant="custom"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                  >
+                    {theme === "dark" ? (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <circle cx="12" cy="12" r="4" />
+                        <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                      </svg>
+                    ) : (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" />
+                      </svg>
+                    )}
+                    {theme === "dark" ? "Light" : "Dark"}
+                  </ToggleButton>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeUtilityMenus();
+                      setPasteImportText("");
+                      setPasteImportError("");
+                      setPasteImportOpen(true);
+                    }}
+                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                  >
+                    <i className="fa-regular fa-clipboard" aria-hidden="true" />
+                    Paste JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleImportFile}
+                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                  >
+                    <i className="fa-solid fa-file-import" aria-hidden="true" />
+                    Import file
+                  </button>
+                  <details ref={jsonDbMenuRef} className="relative">
+                    <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
+                      JSON DB
+                      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
+                      </svg>
+                    </summary>
+                    <div className="absolute right-0 z-50 mt-1.5 w-44 rounded-lg border border-borderline bg-white p-1 shadow-lg">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeUtilityMenus();
+                          handleExportJson("download");
+                        }}
+                        className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                      >
+                        <i className="fa-solid fa-file-export pr-1" aria-hidden="true" /> Download JSON
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleExportJson("copy")}
+                        className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                      >
+                        <i className="fa-regular fa-copy pr-1" aria-hidden="true" /> {referenceExportCopied ? "Copied" : "Copy JSON"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeUtilityMenus();
+                          handleOpenJsonEditor();
+                        }}
+                        aria-label="Edit database"
+                        title="Edit database"
+                        className="block h-8 w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                      >
+                        <i className="fa-solid fa-pen pr-1" aria-hidden="true" /> Edit
+                      </button>
+                    </div>
+                  </details>
+                </div>
+                {mobileToolsOpen && (
+                  <div className="flex basis-full flex-wrap items-center gap-2 sm:hidden">
                     <button
                       type="button"
                       onClick={() => {
-                        jsonDbMenuRef.current.open = false;
-                        handleExportJson("download");
+                        closeUtilityMenus();
+                        setTheme(current => current === "dark" ? "light" : "dark");
                       }}
-                      className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
                     >
-                      <i className="fa-solid fa-file-export pr-1" aria-hidden="true"></i> Download JSON
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleExportJson("copy")}
-                      className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
-                    >
-                      <i className="fa-regular fa-copy pr-1" aria-hidden="true"></i> {referenceExportCopied ? "Copied" : "Copy JSON"}
+                      {theme === "dark" ? (
+                        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                          <circle cx="12" cy="12" r="4" />
+                          <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                        </svg>
+                      ) : (
+                        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" />
+                        </svg>
+                      )}
+                      {theme === "dark" ? "Light" : "Dark"}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        jsonDbMenuRef.current.open = false;
-                        handleOpenJsonEditor();
+                        closeUtilityMenus();
+                        setPasteImportText("");
+                        setPasteImportError("");
+                        setPasteImportOpen(true);
                       }}
-                      aria-label="Edit database"
-                      title="Edit database"
-                      className="block h-8 w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
                     >
-                      <i className="fa-solid fa-pen pr-1" aria-hidden="true"></i> Edit
+                      <i className="fa-regular fa-clipboard" aria-hidden="true" />
+                      Paste JSON
                     </button>
+                    <button
+                      type="button"
+                      onClick={handleImportFile}
+                      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                    >
+                      <i className="fa-solid fa-file-import" aria-hidden="true" />
+                      Import file
+                    </button>
+                    <details ref={mobileJsonDbMenuRef} className="relative">
+                      <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
+                        JSON DB
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
+                        </svg>
+                      </summary>
+                      <div className="absolute right-0 z-50 mt-1.5 w-44 rounded-lg border border-borderline bg-white p-1 shadow-lg">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeUtilityMenus();
+                            handleExportJson("download");
+                          }}
+                          className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                        >
+                          <i className="fa-solid fa-file-export pr-1" aria-hidden="true" /> Download JSON
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleExportJson("copy")}
+                          className="block w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                        >
+                          <i className="fa-regular fa-copy pr-1" aria-hidden="true" /> {referenceExportCopied ? "Copied" : "Copy JSON"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeUtilityMenus();
+                            handleOpenJsonEditor();
+                          }}
+                          className="block h-8 w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                        >
+                          <i className="fa-solid fa-pen pr-1" aria-hidden="true" /> Edit
+                        </button>
+                      </div>
+                    </details>
                   </div>
-                </details>
+                )}
               </div>
             </div>
           </header>
