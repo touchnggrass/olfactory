@@ -1,7 +1,0 @@
-{ 
-  id: "axis_id", label: "axis", 
-  poleLow: "", poleHigh: "", color: "", 
-  means: "", 
-  notConfusedWith: "", 
-  lexicon: [] 
-}

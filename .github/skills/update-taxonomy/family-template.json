@@ -1,8 +1,0 @@
-{
-  "id": "family-id",
-  "name": "Family", 
-  "description": "description", 
-  "seamIn": "facet → facet: description", 
-  "hue": 0, "chroma": 0, "colorAssociation": [{ "color": "color", "weight": 0 }],
-  "subs": []
-}

@@ -11,8 +11,40 @@ reordering facets or families, changing relationships, or removing an entry.
 Use the `add-facet` skill when the task is only to add a facet to an existing
 family. For a request that combines adding a facet with broader taxonomy
 maintenance, apply both sets of guidance.
-Refer to the `{unit}-template.json` templates in this folder for the expected
-format of the resulting taxonomy data.
+Refer to the following templates for the expected format of the resulting 
+taxonomy data.
+
+```js
+{ 
+  "id": "axis-id", "label": "axis", 
+  "poleLow": "", "poleHigh": "", "color": "", 
+  "means": "", 
+  "notConfusedWith": "", 
+  "lexicon": [] 
+}
+```
+
+```js
+{
+  "ref": "family-id:0",
+  "name": "facet name",
+  "note": "description",
+  "materials": [],
+  "objectSmells": [],
+  "scores": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "state": [], "qualia": [], "taste": [], "scenes": [], "effects": [], "colorAssociation": []
+}
+```
+
+```js
+{
+  "id": "family-id",
+  "name": "Family", 
+  "description": "description", 
+  "seamIn": "facet → facet: description", 
+  "hue": 0, "chroma": 0, "colorAssociation": [{ "color": "color", "weight": 0 }],
+  "subs": []
+}
+```
 
 ## Request
 
@@ -54,16 +86,27 @@ not invent taxonomy facts or silently choose a replacement classification.
    affected reference, including `BRIDGES` endpoints and `CLASSICAL_ACCORDS`
    members. Confirm all relationship targets still resolve. Do not add
    speculative bridges or accord memberships.
+   Whenever any family ID or facet ref changes, create
+   `taxonomy-id-conversion.json` in the repository root using
+   `update-taxonomy/id-conversion-template.json` as the schema. Include each
+   changed old ID/ref as a key and its final ID/ref as the value; facet refs
+   include the family ID and index (for example, `"old-family:2":
+   "new-family:4"`). Validate every destination against the final taxonomy.
+   Include mappings for all refs shifted by an insertion, removal, or reorder;
+   do not guess a destination for a deleted entry. If no IDs or refs change,
+   do not create a conversion file.
 5. Protect saved and imported fragrance data. Search for changed IDs in
    application code and inspect local-storage, import, and export behavior;
    records may refer to families through `family:${id}` keys or `familyIds`,
    and to facets through `targetKey`, `targetKeys`, `facetRef`, `facetRefs`, or
    `secondaryTargetKeys`. If a change would invalidate saved or imported
-   references, preserve associations with an explicit migration or
-   compatibility mapping. For removals, ask before discarding or retargeting
-   associations when no unambiguous mapping exists. Follow the existing
-   versioning convention; do not change source attribution or its version
-   unless the provenance itself is being updated.
+   references, provide the conversion file for the JSON DB editor's
+   **Migrate family / facet IDs** tool (JSON DB → Edit). The tool also accepts
+   CSV with `type,from,to` columns, but create the canonical JSON file above.
+   For removals, ask before discarding or retargeting associations when no
+   unambiguous mapping exists. Follow the existing versioning convention; do
+   not change source attribution or its version unless the provenance itself
+   is being updated.
 6. Update `TAXONOMY_META` counts only when the data change affects them and
    follow the repository's counting convention. Do not adjust counts or
    unrelated fields speculatively.

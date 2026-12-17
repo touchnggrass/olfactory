@@ -356,10 +356,6 @@
       const [urlInput, setUrlInput] = useState("");
       const [loading, setLoading] = useState(false);
       const [statusMsg, setStatusMsg] = useState(null);
-      const [facetSelections, setFacetSelections] = useState({});
-      const [facetQueries, setFacetQueries] = useState({});
-      const [facetAddOpen, setFacetAddOpen] = useState({});
-      const [facetPickerOpen, setFacetPickerOpen] = useState({});
       const [editingId, setEditingId] = useState(null);
       const [editName, setEditName] = useState("");
       const [editBrand, setEditBrand] = useState("");
@@ -530,17 +526,6 @@
                 const { familyEntries: linkedFamilies, facetEntries: linkedFacetEntries,
                   orphanFacetEntries: orphanLinkedFacetEntries } =
                   getReferenceTaxonomyEntries(item);
-                const associatedFacetRefs = getReferenceTargetKeys(item).filter(key => SUB_LOOKUP[key]);
-                const availableFacets = FLAT_SUBS.filter(
-                  ({ sub }) => !associatedFacetRefs.includes(sub.ref)
-                );
-                const facetQuery = (facetQueries[item.id] || "").trim().toLowerCase();
-                const matchingFacets = availableFacets.filter(({ family, sub }) =>
-                  !facetQuery ||
-                  family.name.toLowerCase().includes(facetQuery) ||
-                  sub.name.toLowerCase().includes(facetQuery) ||
-                  `${family.name} · ${sub.name}`.toLowerCase().includes(facetQuery)
-                );
                 const hasPyramid =
                   (item.notes?.top?.length || 0) > 0 ||
                   (item.notes?.heart?.length || 0) > 0 ||
@@ -683,7 +668,12 @@
                                     {item.name}
                                   </h5>
                                 )}
+                                <ConcentrationChip
+                                  concentration={item.concentration}
+                                  className="text-[10px] lowercase"
+                                />
                               </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
                               {item.brand && (
                                 <BrandChip
                                   brand={item.brand}
@@ -691,14 +681,9 @@
                                   className="text-xs mr-5"
                                 />
                               )}
-                              <div className="flex flex-wrap items-center gap-1.5">
                                 <GenderChip
                                   gender={item.gender || "Unisex"}
                                   className="mt-0.5 text-[10px] font-medium capitalize tracking-wider"
-                                />
-                                <ConcentrationChip
-                                  concentration={item.concentration}
-                                  className="text-[10px] lowercase"
                                 />
                               </div>
                             </div>
@@ -748,24 +733,15 @@
                             <div className="flex flex-wrap flex-row items-center gap-1">
                               <div className="flex items-center gap-1.5">
                                 <span className="pr-1 text-[10px] text-mutedink">Facets</span>
-                                {availableFacets.length > 0 && (
-                                  <button
-                                    type="button"
-                                    aria-label={facetAddOpen[item.id] ? `Hide facet selector for ${item.name}` : `Add facet to ${item.name}`}
-                                    title={facetAddOpen[item.id] ? "Hide facet selector" : "Add facet"}
-                                    aria-expanded={facetAddOpen[item.id] || false}
-                                    onClick={() => {
-                                      const nextOpen = !facetAddOpen[item.id];
-                                      setFacetAddOpen(prev => ({ ...prev, [item.id]: nextOpen }));
-                                      if (!nextOpen) {
-                                        setFacetPickerOpen(prev => ({ ...prev, [item.id]: false }));
-                                      }
-                                    }}
-                                    className="inline-flex h-6 w-6 items-center justify-center text-[10px] text-mutedink transition-colors hover:text-ink"
-                                  >
-                                    <i className="fa-solid fa-plus" aria-hidden="true" />
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  aria-label={`Add facet to ${item.name}`}
+                                  title="Add facet"
+                                  onClick={() => onEditReference ? onEditReference(item.id) : startEditing(item)}
+                                  className="inline-flex h-6 w-6 items-center justify-center text-[10px] text-mutedink transition-colors hover:text-ink"
+                                >
+                                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                                </button>
                               </div>
                               {(linkedFamilies.length > 0 || linkedFacetEntries.length > 0) && (
                                 <ReferenceFacetPills
@@ -777,81 +753,6 @@
                               )}
                             </div>
 
-                            {facetAddOpen[item.id] && availableFacets.length > 0 && (
-                              <div className="mt-1.5 flex flex-wrap items-start gap-1.5">
-                                <FamilyFacetSelector
-                                  className="relative min-w-0 flex-1"
-                                  ariaLabel={`Search facets for ${item.name}`}
-                                  inputRole="combobox"
-                                  inputExpanded={facetPickerOpen[item.id] || false}
-                                  leadingColor={SUB_PALETTE[facetSelections[item.id]]?.base}
-                                  query={facetQueries[item.id] || ""}
-                                  onInputFocus={() =>
-                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: true }))
-                                  }
-                                  onQueryChange={value => {
-                                    setFacetQueries(prev => ({
-                                      ...prev,
-                                      [item.id]: value
-                                    }));
-                                    setFacetSelections(prev => ({
-                                      ...prev,
-                                      [item.id]: ""
-                                    }));
-                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: true }));
-                                  }}
-                                  placeholder="Search facets…"
-                                  inputClassName="h-7 w-full rounded-md border border-borderline bg-white pr-2 text-[10px] text-ink placeholder:text-stone-400"
-                                  listClassName="absolute left-0 right-0 z-20 mt-1 max-h-44 overflow-y-auto rounded-lg border border-borderline bg-white p-1 shadow-lg"
-                                  items={matchingFacets.slice(0, 20)}
-                                  selectedValues={facetSelections[item.id] ? [facetSelections[item.id]] : []}
-                                  onItemMouseDown={event => event.preventDefault()}
-                                  onSelect={({ family, sub }) => {
-                                    setFacetSelections(prev => ({
-                                      ...prev,
-                                      [item.id]: sub.ref
-                                    }));
-                                    setFacetQueries(prev => ({
-                                      ...prev,
-                                      [item.id]: `${family.name} · ${sub.name}`
-                                    }));
-                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: false }));
-                                  }}
-                                  showList={facetPickerOpen[item.id] || false}
-                                  size="sm"
-                                  emptyMessage="No matching facets"
-                                />
-                                <button
-                                  type="button"
-                                  disabled={!facetSelections[item.id]}
-                                  onClick={() => {
-                                    const facetRef = facetSelections[item.id];
-                                    if (!facetRef || !availableFacets.some(({ sub }) => sub.ref === facetRef)) {
-                                      return;
-                                    }
-                                    const currentKeys = getReferenceTargetKeys(item);
-                                    const nextFacetRefs = [...new Set([
-                                      ...(Array.isArray(item.facetRefs) ? item.facetRefs : []),
-                                      ...(SUB_LOOKUP[item.targetKey] ? [item.targetKey] : []),
-                                      facetRef
-                                    ])];
-                                    onUpdateReference({
-                                      ...item,
-                                      targetKeys: [...new Set([...currentKeys, facetRef])],
-                                      facetRefs: nextFacetRefs,
-                                      secondaryTargetKeys: nextFacetRefs.filter(ref => ref !== item.targetKey)
-                                    });
-                                    setFacetSelections(prev => ({ ...prev, [item.id]: "" }));
-                                    setFacetQueries(prev => ({ ...prev, [item.id]: "" }));
-                                    setFacetPickerOpen(prev => ({ ...prev, [item.id]: false }));
-                                    setFacetAddOpen(prev => ({ ...prev, [item.id]: false }));
-                                  }}
-                                  className="h-7 rounded-md border border-borderline px-2 text-[10px] font-medium text-ink hover:bg-parchment disabled:opacity-40"
-                                >
-                                  Add facet
-                                </button>
-                              </div>
-                            )}
                           </div>
                         </div>
                       </div>

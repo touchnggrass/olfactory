@@ -63,6 +63,16 @@ classical accords, swatch colors, and any newly introduced data.
 - Keep `FAMILIES` and each `subs` array in intentional wheel order. Ensure
   every facet ref matches its family ID and zero-based position after edits.
   Update bridge and accord references when necessary, and verify every target.
+- Whenever syncing changes a family ID or facet ref, create
+  `taxonomy-id-conversion.json` in the repository root using
+  `update-taxonomy/id-conversion-template.json`. Map each old family ID or
+  facet ref to its final ID/ref, including every ref shifted by a move or
+  reorder; facet refs use `family-id:index`. Validate each destination in the
+  merged taxonomy. Do not guess mappings for removals; ask if a saved-reference
+  destination is ambiguous. If no IDs or refs change, do not create the file.
+- Provide the conversion file for the JSON DB editor's **Migrate family / facet
+  IDs** tool (JSON DB → Edit). The UI also accepts CSV with `type,from,to`
+  columns, but the canonical generated file must use the JSON template above.
 - Recompute `TAXONOMY_META` counts using the repository's existing counting
   convention. Preserve the named entries and attributions in
   `TAXONOMY_META.sources`; the UI reads their fields directly. Update the
