@@ -11,6 +11,8 @@ reordering facets or families, changing relationships, or removing an entry.
 Use the `add-facet` skill when the task is only to add a facet to an existing
 family. For a request that combines adding a facet with broader taxonomy
 maintenance, apply both sets of guidance.
+Refer to the `{unit}-template.json` templates in this folder for the expected
+format of the resulting taxonomy data.
 
 ## Request
 
