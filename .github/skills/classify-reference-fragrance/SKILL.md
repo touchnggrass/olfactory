@@ -80,3 +80,4 @@ Use exactly one confidence value per family entry: `high`, `medium`, or `low`.
 Before responding, verify that family entries are ordered by predominance, that
 each family's facets are ordered by predominance and belong to that family,
 that no family or facet is duplicated, and that the output parses as JSON.
+Return JSON in code block format.

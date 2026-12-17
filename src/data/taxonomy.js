@@ -37,6 +37,25 @@ const TAXONOMY_META = {
   }
 };
 
+const CONCENTRATIONS = [
+  "eau fraîche",
+  "eau de cologne",
+  "eau de toilette",
+  "eau de parfum",
+  "parfum",
+  "extrait de parfum"
+];
+
+function normalizeConcentration(value) {
+  if (typeof value !== "string") return "";
+  const normalizedValue = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  if (!normalizedValue) return "";
+  if (normalizedValue.includes("cologne")) return "eau de cologne";
+  return CONCENTRATIONS.find(concentration =>
+    concentration.localeCompare(normalizedValue, undefined, { sensitivity: "base" }) === 0
+  ) || "";
+}
+
 const AXES = [
   { id: "weight", label: "Weight", poleLow: "light", poleHigh: "heavy", means: "Perceived mass — how much air it displaces.", notConfusedWith: "Persistence. Vetiver is heavy and long; a mercaptan is light and long.", color: "#6E7B8B", lexicon: ["aerial", "transparent", "light", "balanced", "substantial", "dense", "massive"] },
   { id: "temperature", label: "Temperature", poleLow: "icy", poleHigh: "burning", means: "Thermal impression — trigeminal at the cold end, metabolic at the hot end.", notConfusedWith: "Freshness. 'Cool' means a real chill (menthol, camphor), not merely citric.", color: "#A9714F", lexicon: ["icy", "cold", "cool", "temperate", "warm", "hot", "burning"] },
@@ -130,7 +149,7 @@ const FAMILIES = [
     subs: [
       { ref: "floral:0", name: "Muguet", note: "lily of the valley: green, watery, unextractable", materials: ["hydroxycitronellal", "bourgeonal", "cyclamen aldehyde", "Florol"], objectSmells: [], scores: [-2, -1, 2, 0, 1, -1, 1, 2, -1, -2], state: ["living"], qualia: ["gauzy"], taste: [], scenes: ["garden", "spring"], effects: ["refreshing", "modern"], colorAssociation: [{ color: "white", weight: 0.8 }, { color: "green", weight: 0.4 }] },
       { ref: "floral:1", name: "Rosy", note: "the whole rose — honeyed, green, faintly metallic", materials: ["rose otto", "rose absolute", "geraniol", "citronellol", "rose oxide"], objectSmells: [], scores: [0, 1, 1, 1, 0, -2, 2, 1, 1, -1], state: ["fresh"], qualia: ["metallic"], taste: [], scenes: ["garden"], effects: ["luxurious"], colorAssociation: [{ color: "pink", weight: 0.9 }, { color: "red", weight: 0.5 }] },
-      { ref: "floral:2", name: "Violetty / Orris", note: "cold powdery rhizome, the most expensive smell in perfumery", materials: ["orris butter", "violet absolute", "alpha-ionone", "methyl ionone"], objectSmells: [], scores: [1, -2, -2, 0, 0, 1, -2, -1, 2, -2], state: ["aged"], qualia: ["chalky", "metallic"], taste: [], scenes: ["attic"], effects: ["nostalgic", "melancholic"], colorAssociation: [{ color: "violet", weight: 0.9 }, { color: "grey", weight: 0.4 }] },
+      { ref: "floral:2", name: "Violetty / Orris", note: "cold powdery rhizome, the most expensive smell in perfumery", materials: ["orris butter", "iris", "violet absolute", "alpha-ionone", "methyl ionone"], objectSmells: [], scores: [1, -2, -2, 0, 0, 1, -2, -1, 2, -2], state: ["aged"], qualia: ["chalky", "metallic"], taste: [], scenes: ["attic"], effects: ["nostalgic", "melancholic"], colorAssociation: [{ color: "violet", weight: 0.9 }, { color: "grey", weight: 0.4 }] },
       { ref: "floral:3", name: "Jasmine / Indolic", note: "fruity-animal white flower at full volume", materials: ["jasmine absolute", "hedione", "benzyl acetate", "indole"], objectSmells: [], scores: [2, 2, 1, 2, -1, -3, 3, 0, 2, 1], state: ["fresh"], qualia: ["indolic"], taste: [], scenes: ["night", "garden"], effects: ["seductive"], colorAssociation: [{ color: "white", weight: 0.7 }, { color: "yellow", weight: 0.5 }] },
       { ref: "floral:4", name: "Tuberose", note: "narcotic, camphorous, almost rubbery", materials: ["tuberose absolute", "methyl benzoate"], objectSmells: ["tuberose accord"], scores: [3, 2, 1, 2, -1, -2, 3, -1, 2, 1], state: ["fresh"], qualia: ["indolic", "camphorous"], taste: [], scenes: ["night"], effects: ["seductive"], colorAssociation: [{ color: "white", weight: 0.8 }, { color: "green", weight: 0.3 }] },
       { ref: "floral:5", name: "Orange Blossom", note: "honeyed neroli-adjacent flower with a green bitter edge", materials: ["orange blossom absolute", "neroli", "methyl anthranilate"], objectSmells: [], scores: [1, 1, 1, 2, 0, -2, 2, 1, 1, -1], state: ["fresh"], qualia: ["indolic"], taste: [], scenes: ["garden", "spring"], effects: ["luxurious"], colorAssociation: [{ color: "white", weight: 0.8 }, { color: "orange", weight: 0.3 }] },

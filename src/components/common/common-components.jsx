@@ -197,6 +197,22 @@ function GenderChip({
   );
 }
 
+function ConcentrationChip({
+  concentration = "",
+  variant = "chip",
+  className = ""
+}) {
+  if (!concentration) return null;
+  const chipClass = variant === "chip"
+    ? "rounded-full border border-borderline px-2 py-0.5 text-mutedink"
+    : "inline-flex items-center";
+  return (
+    <span className={`${chipClass} text-mutedink ${className}`}>
+      {String(concentration).toLocaleLowerCase()}
+    </span>
+  );
+}
+
 function ReferenceSourceChip({ source = "Source", href, className = "" }) {
   if (!href) return null;
   const label = `Open ${source} reference`;

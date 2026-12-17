@@ -108,13 +108,20 @@ function ReferenceEditDialog({
       </label>
       <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
         Concentration
-        <input
-          type="text"
+        <SelectControl
+          variant="unstyled"
           value={draft.concentration}
           onChange={event => setDraft(prev => ({ ...prev, concentration: event.target.value }))}
-          placeholder="e.g. Eau de Parfum"
-          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
-        />
+          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal tracking-normal text-ink"
+        >
+          <option value="">Select concentration</option>
+          {draft.concentration && !CONCENTRATIONS.includes(draft.concentration) && (
+            <option value={draft.concentration}>{String(draft.concentration).toLocaleLowerCase()}</option>
+          )}
+          {CONCENTRATIONS.map(concentration => (
+            <option key={concentration} value={concentration}>{concentration}</option>
+          ))}
+        </SelectControl>
       </label>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

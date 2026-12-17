@@ -26,18 +26,21 @@ function ReferenceCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="whitespace-normal break-words text-sm font-semibold leading-snug text-ink" title={item.name}>
-                {item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline-offset-2 hover:underline"
-                  >
-                    {item.name}
-                  </a>
-                ) : item.name}
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="whitespace-normal break-words text-sm font-semibold leading-snug text-ink" title={item.name}>
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {item.name}
+                    </a>
+                  ) : item.name}
+                </h3>
+                <ConcentrationChip concentration={item.concentration} className="text-xs lowercase" />
+              </div>
               {item.brand && (
                 <BrandChip
                   brand={item.brand}
@@ -76,9 +79,6 @@ function ReferenceCard({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <GenderChip gender={item.gender || "Unisex"} className="text-xs" />
-            {item.concentration && (
-              <span className="text-xs text-mutedink">{item.concentration}</span>
-            )}
           </div>
         </div>
       </div>

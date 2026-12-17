@@ -45,7 +45,7 @@
         if (!current) {
           mergedByIdentity.set(key, {
             ...item,
-            concentration: typeof item.concentration === "string" ? item.concentration : ""
+            concentration: normalizeConcentration(item.concentration)
           });
           continue;
         }
@@ -76,7 +76,7 @@
           facetRefs: targetKeys.filter(target => SUB_LOOKUP[target]),
           secondaryTargetKeys: targetKeys.filter(target => target !== targetKey),
           brand: current.brand || item.brand || "",
-          concentration: current.concentration || item.concentration || "",
+          concentration: normalizeConcentration(current.concentration) || normalizeConcentration(item.concentration),
           url: current.url || item.url || "",
           source: current.source || item.source || "",
           imageUrl: current.imageUrl || item.imageUrl || "",
@@ -91,6 +91,13 @@
       const list = Array.isArray(items) ? items : [];
       const selectedGenders = Array.isArray(genderFilters) ? genderFilters : [];
       return list.filter(item => selectedGenders.includes(item.gender || "Unisex"));
+    }
+
+    function getConcentrationSortIndex(value) {
+      const normalizedValue = String(value || "").trim().replace(/\s+/g, " ");
+      return CONCENTRATIONS.findIndex(concentration =>
+        concentration.localeCompare(normalizedValue, undefined, { sensitivity: "base" }) === 0
+      );
     }
 
     function buildReferencesByTarget(items) {
@@ -177,7 +184,7 @@
         name: item.name,
         brand: item.brand || "",
         gender: item.gender || "Unisex",
-        concentration: typeof item.concentration === "string" ? item.concentration : "",
+        concentration: normalizeConcentration(item.concentration),
         familyIds,
         facetRefs,
         source: item.source || "Parfumo",
@@ -295,7 +302,7 @@
             name: item.name,
             brand: item.brand || "",
             gender,
-            concentration: typeof item.concentration === "string" ? item.concentration : "",
+            concentration: normalizeConcentration(item.concentration),
             imageUrl: item.imageUrl || item.src || "",
             notes,
             addedAt: item.addedAt || new Date().toISOString()
@@ -396,7 +403,7 @@
               name: extracted.name,
               brand: extracted.brand,
               gender: "Unisex",
-              concentration: "",
+              concentration: normalizeConcentration(extracted.concentration),
               imageUrl: extracted.imageUrl,
               notes: extracted.notes,
               addedAt: new Date().toISOString()
@@ -588,13 +595,20 @@
                             <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
                               Concentration
                             </label>
-                            <input
-                              type="text"
+                            <SelectControl
+                              variant="unstyled"
                               value={editConcentration}
                               onChange={e => setEditConcentration(e.target.value)}
-                              placeholder="e.g. Eau de Parfum"
-                              className="mt-0.5 h-8 w-full rounded-md border border-borderline px-2 text-xs"
-                            />
+                              className="mt-0.5 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs"
+                            >
+                              <option value="">Select concentration</option>
+                              {editConcentration && !CONCENTRATIONS.includes(editConcentration) && (
+                                <option value={editConcentration}>{String(editConcentration).toLocaleLowerCase()}</option>
+                              )}
+                              {CONCENTRATIONS.map(concentration => (
+                                <option key={concentration} value={concentration}>{concentration}</option>
+                              ))}
+                            </SelectControl>
                           </div>
                         </div>
                         <div>
@@ -616,7 +630,7 @@
                             type="text"
                             value={editNotesText}
                             onChange={e => setEditNotesText(e.target.value)}
-                            placeholder="Bergamot, Lavender, Coumarin, Oakmoss..."
+                            placeholder="Bergamot, Lavender, Musk, Oakmoss..."
                             className="mt-0.5 h-8 w-full rounded-md border border-borderline px-2 text-xs"
                           />
                         </div>
@@ -677,15 +691,16 @@
                                   className="text-xs mr-5"
                                 />
                               )}
-                              <GenderChip
-                                gender={item.gender || "Unisex"}
-                                className="mt-0.5 text-[10px] font-medium capitalize tracking-wider"
-                              />
-                              {item.concentration && (
-                                <span className="ml-1 text-[10px] text-mutedink">
-                                  {item.concentration}
-                                </span>
-                              )}
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <GenderChip
+                                  gender={item.gender || "Unisex"}
+                                  className="mt-0.5 text-[10px] font-medium capitalize tracking-wider"
+                                />
+                                <ConcentrationChip
+                                  concentration={item.concentration}
+                                  className="text-[10px] lowercase"
+                                />
+                              </div>
                             </div>
 
                             <div className="flex items-center gap-1 flex-shrink-0">
@@ -991,6 +1006,7 @@
       const getSortValue = item => {
         if (sortBy === "brand") return item.brand || "";
         if (sortBy === "gender") return item.gender || "Unisex";
+        if (sortBy === "concentration") return item.concentration || "";
         if (sortBy === "family") {
           const { familyEntries, facetEntries } = getReferenceTaxonomyEntries(item);
           return familyEntries.length + facetEntries.length;
@@ -1002,9 +1018,20 @@
         const direction = sortDirection === "asc" ? 1 : -1;
         const aValue = getSortValue(a.item);
         const bValue = getSortValue(b.item);
-        const primary = sortBy === "family"
-          ? aValue - bValue
-          : aValue.localeCompare(bValue, undefined, { sensitivity: "base" });
+        let primary;
+        if (sortBy === "family") {
+          primary = aValue - bValue;
+        } else if (sortBy === "concentration") {
+          const aOrder = getConcentrationSortIndex(aValue);
+          const bOrder = getConcentrationSortIndex(bValue);
+          primary = aOrder === -1 || bOrder === -1
+            ? aOrder === bOrder
+              ? aValue.localeCompare(bValue, undefined, { sensitivity: "base" })
+              : aOrder === -1 ? 1 : -1
+            : aOrder - bOrder;
+        } else {
+          primary = aValue.localeCompare(bValue, undefined, { sensitivity: "base" });
+        }
         if (primary !== 0) return primary * direction;
         return (a.item.name || "").localeCompare(b.item.name || "", undefined, { sensitivity: "base" }) * direction;
       };
@@ -1143,6 +1170,27 @@
           setSortBy(key);
           setSortDirection("asc");
         }
+      };
+
+      const renderSortHeader = (label, key) => {
+        const isActive = sortBy === key;
+        return (
+          <button
+            type="button"
+            onClick={() => handleSort(key)}
+            aria-label={`Sort by ${label}${isActive ? `, currently ${sortDirection === "asc" ? "ascending" : "descending"}` : ""}`}
+            aria-pressed={isActive}
+            className="inline-flex items-center gap-1 text-left hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {label}
+            {isActive && (
+              <i
+                className={`fa-solid ${sortDirection === "asc" ? "fa-arrow-up" : "fa-arrow-down"}`}
+                aria-hidden="true"
+              />
+            )}
+          </button>
+        );
       };
 
       return (
@@ -1294,6 +1342,7 @@
                         <option value="name">Fragrance</option>
                         <option value="brand">Brand</option>
                         <option value="gender">Gender</option>
+                        <option value="concentration">Concentration</option>
                         <option value="family">Family & facet count</option>
                       </SelectControl>
                     </label>
@@ -1312,10 +1361,11 @@
                     </button>
                   </div>
                 </div>
-                <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_7.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
-                  <span>Fragrance & brand</span>
-                  <span>Gender / concentration</span>
-                  <span>Families & facets</span>
+                <div className="hidden grid-cols-[minmax(0,1.35fr)_minmax(0,0.8fr)_minmax(0,0.65fr)_minmax(0,1.4fr)_7.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
+                  {renderSortHeader("Fragrance & brand", "name")}
+                  {renderSortHeader("Concentration", "concentration")}
+                  {renderSortHeader("Gender", "gender")}
+                  {renderSortHeader("Families & facets", "family")}
                   <span className="text-right">Actions</span>
                 </div>
                 <div className="divide-y divide-borderline">

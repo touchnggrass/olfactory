@@ -139,6 +139,12 @@ function WheelView({
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
             <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1">
+              <TogglePill
+                active={genderOptions.every(gender => genderFilters.includes(gender))}
+                onClick={() => onChangeGenderFilter(genderOptions)}
+                className="lowercase"
+                label="All"
+              />
               {genderOptions.map(gender => (
                 <TogglePill
                   key={gender}

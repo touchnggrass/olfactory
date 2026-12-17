@@ -8,7 +8,7 @@ function ReferenceListItem({
 }) {
   return (
     <div
-      className="relative grid gap-3 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_7.5rem] sm:items-center sm:px-4"
+      className="relative grid gap-3 px-3 py-3 text-xs sm:grid-cols-[minmax(0,1.35fr)_minmax(0,0.8fr)_minmax(0,0.65fr)_minmax(0,1.4fr)_7.5rem] sm:items-center sm:px-4"
     >
       <div className="flex min-w-0 items-start gap-3 pr-36 sm:pr-0">
         <span className="flex h-16 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded border border-borderline bg-parchment text-[8px] text-mutedink dark-white-bg">
@@ -23,21 +23,23 @@ function ReferenceListItem({
           />
         </span>
         <div className="min-w-0">
-          {item.url ? (
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block break-words font-semibold leading-snug text-ink underline-offset-2 hover:underline"
-              title={item.name}
-            >
-              {item.name}
-            </a>
-          ) : (
-            <span className="block break-words font-semibold leading-snug text-ink" title={item.name}>
-              {item.name}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {item.url ? (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block break-words font-semibold leading-snug text-ink underline-offset-2 hover:underline"
+                title={item.name}
+              >
+                {item.name}
+              </a>
+            ) : (
+              <span className="block break-words font-semibold leading-snug text-ink" title={item.name}>
+                {item.name}
+              </span>
+            )}
+          </div>
           {item.brand && (
             <BrandChip
               brand={item.brand}
@@ -49,11 +51,15 @@ function ReferenceListItem({
         </div>
       </div>
       <div className="flex items-center gap-2 sm:block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:hidden">Gender / concentration</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:hidden">Concentration</span>
+        <ConcentrationChip
+          concentration={item.concentration}
+          className="text-[10px] lowercase"
+        />
+      </div>
+      <div className="flex items-center gap-2 sm:block">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:hidden">Gender</span>
         <GenderChip gender={item.gender || "Unisex"} variant="text" />
-        {item.concentration && (
-          <span className="text-mutedink">{item.concentration}</span>
-        )}
       </div>
       <div className="min-w-0">
         <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:hidden">
