@@ -238,7 +238,7 @@ summary {
     align-items: flex-start;
   }
 
-  .responsive-header > :first-child {
+  .responsive-header> :first-child {
     width: 100%;
     justify-content: space-between;
   }
@@ -248,7 +248,7 @@ summary {
     justify-content: space-between;
   }
 
-  .responsive-header-actions > .details,
+  .responsive-header-actions>.details,
   .responsive-header-actions details {
     min-height: 44px;
   }
