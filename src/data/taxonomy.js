@@ -974,7 +974,7 @@ const FAMILIES = [
         ref: "earthy:2",
         name: "Rooty",
         note: "vetiver and angelica: cold, bitter, hairy root",
-        materials: ["vetiver", "angelica root"],
+        materials: ["vetiver", "angelica root", "carrot seed"],
         objectSmells: ["orris root note"], scores: [3, 0, 1, -2, 1, 3, 0, -2, 3, 1],
         state: ["raw"], qualia: [], taste: [], scenes: ["cellar", "autumn"], effects: ["austere", "meditative"], colorAssociation: [{ color: "brown", weight: 0.7 }, { color: "olive", weight: 0.5 }, { color: "green", weight: 0.3 }]
       },
@@ -1330,19 +1330,19 @@ const FAMILIES = [
       },
       {
         ref: "tea:2",
+        name: "Oolong Tea",
+        note: "partially oxidized leaf with a toasted, floral and gently dry character",
+        materials: [],
+        objectSmells: ["oolong tea accord", "tea note"], scores: [1, 1, 0, 0, 1, 1, 1, 1, 2, 0],
+        state: ["dried", "oxidized", "roasted"], qualia: ["smoky", "dusty"], taste: ["astringent"], scenes: ["kitchen", "dawn"], effects: ["meditative", "austere"], colorAssociation: [{ color: "amber", weight: 0.7 }, { color: "green", weight: 0.5 }, { color: "beige", weight: 0.4 }]
+      },
+      {
+        ref: "tea:3",
         name: "Black Tea",
         note: "dry oxidized leaf: malty, tannic and faintly smoky",
         materials: ["black tea absolute"],
         objectSmells: ["black tea accord", "tea note"], scores: [1, 1, -1, 0, 1, 2, 0, -1, 2, 1],
         state: ["oxidized"], qualia: ["dusty", "smoky"], taste: ["astringent"], scenes: ["kitchen", "dawn"], effects: ["meditative", "austere"], colorAssociation: [{ color: "amber", weight: 0.7 }, { color: "brown", weight: 0.6 }, { color: "beige", weight: 0.3 }]
-      },
-      {
-        ref: "tea:3",
-        name: "Smoked Tea",
-        note: "tea leaf cured over wood smoke: lapsang souchong's resinous, phenolic depth",
-        materials: ["lapsang souchong tea", "guaiacol"],
-        objectSmells: ["smoked tea accord", "tea note"], scores: [1, 2, -2, -1, 2, 2, 1, -2, 2, 1],
-        state: ["cured"], qualia: ["smoky", "phenolic"], taste: ["astringent"], scenes: ["kitchen", "forest", "winter"], effects: ["austere", "mysterious"], colorAssociation: [{ color: "brown", weight: 0.8 }, { color: "black", weight: 0.6 }, { color: "amber", weight: 0.3 }]
       }
     ]
   },
@@ -1728,12 +1728,11 @@ const BRIDGES = [
   { a: "domestic:5", b: "sweet:3", because: "beeswax is in both" },
   { a: "herbal:8", b: "resinous:7", because: "hay-apple, shared" },
   { a: "green:7", b: "marine:5", because: "nonadienal reads as water" },
-  { a: "tea:1", b: "tea:2", because: "green and black tea share the dried leaf character but differ in oxidation" },
+  { a: "tea:1", b: "tea:3", because: "green and black tea share the dried leaf character but differ in oxidation" },
   { a: "tea:0", b: "herbal:8", because: "white tea's delicate dried leaf meets chamomile's hay-apple herb" },
-  { a: "tea:3", b: "roasted:4", because: "smoked tea shares wood-smoke phenolics" },
   { a: "tea:1", b: "green:1", because: "green tea and crushed leaf share a cool, bitter leaf register" },
-  { a: "tea:2", b: "domestic:3", because: "dry black tea and paper share tannin, pulp and oxidized dry fibre" },
-  { a: "tea:2", b: "fermented:3", because: "black tea and malt both become dry, malty and tannic through processing" },
+  { a: "tea:3", b: "domestic:3", because: "dry black tea and paper share tannin, pulp and oxidized dry fibre" },
+  { a: "tea:3", b: "fermented:3", because: "black tea and malt both become dry, malty and tannic through processing" },
   { a: "green:5", b: "lactonic:2", because: "fig milk and coconut milk" },
   { a: "citrus:5", b: "fruity:5", because: "thiols at trace level" },
   { a: "citrus:7", b: "green:1", because: "the leaf of the fruit tree" }

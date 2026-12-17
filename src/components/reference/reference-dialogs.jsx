@@ -231,8 +231,7 @@ function ReferenceEditDialog({
                 const aSelected = draft.facetRefs.includes(a.sub.ref);
                 const bSelected = draft.facetRefs.includes(b.sub.ref);
                 return Number(bSelected) - Number(aSelected) || a.sub.name.localeCompare(b.sub.name);
-              })
-              .slice(0, 159)}
+                })}
             selectedValues={draft.facetRefs}
             onSelect={({ family, sub }) => setDraft(prev => {
               const selected = prev.facetRefs.includes(sub.ref);

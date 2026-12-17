@@ -1275,6 +1275,8 @@
                     label: family.name,
                     color: FAMILY_PALETTE[family.id]?.base || "#aaa"
                   }))}
+                  searchable
+                  searchPlaceholder="Search families…"
                 />
               </div>
               <div className="block">
