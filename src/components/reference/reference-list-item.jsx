@@ -73,6 +73,7 @@ function ReferenceListItem({
         />
       </div>
       <div className="absolute right-3 top-3 flex gap-1 sm:static sm:justify-end">
+        {/*
         {item.url && (
           <ReferenceSourceChip
             source={item.source || "Source"}
@@ -80,6 +81,7 @@ function ReferenceListItem({
             className="h-11 w-11 sm:h-9 sm:w-9"
           />
         )}
+        */}
         <button
           type="button"
           onClick={onEdit}

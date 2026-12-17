@@ -569,7 +569,7 @@
                               variant="unstyled"
                               value={editGender}
                               onChange={e => setEditGender(e.target.value)}
-                              className="mt-0.5 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs"
+                              className="mt-0.5 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs lowercase"
                             >
                               <option value="Masculine">Masculine</option>
                               <option value="Feminine">Feminine</option>
@@ -649,10 +649,10 @@
                           />
                         </div>
 
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 gap-1">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-col gap-1.5 min-w-0">
+                              <div className="flex flex-wrap items-center gap-3">
                                 {item.url ? (
                                   <a
                                     href={item.url}
@@ -668,12 +668,18 @@
                                     {item.name}
                                   </h5>
                                 )}
-                                <ConcentrationChip
-                                  concentration={item.concentration}
-                                  className="text-[10px] lowercase"
-                                />
-                              </div>
-                              <div className="flex flex-wrap items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <GenderChip
+                                    gender={item.gender || "Unisex"}
+                                    showText={false}
+                                    className="mt-0.5 text-[10px] font-medium tracking-wider"
+                                  />
+                                  <ConcentrationChip
+                                    concentration={item.concentration}
+                                    className="text-[10px] lowercase"
+                                  />
+                                </div>
+                             </div>
                               {item.brand && (
                                 <BrandChip
                                   brand={item.brand}
@@ -681,20 +687,16 @@
                                   className="text-xs mr-5"
                                 />
                               )}
-                                <GenderChip
-                                  gender={item.gender || "Unisex"}
-                                  className="mt-0.5 text-[10px] font-medium capitalize tracking-wider"
-                                />
                               </div>
-                            </div>
-
                             <div className="flex items-center gap-1 flex-shrink-0">
+                              {/*
                               {item.url && (
                                 <ReferenceSourceChip
                                   source={item.source || "Source"}
                                   href={item.url}
                                 />
                               )}
+                              */}
                               <button
                                 type="button"
                                 onClick={() => onEditReference ? onEditReference(item.id) : startEditing(item)}
@@ -1150,14 +1152,14 @@
                   ariaLabel="Filter by gender"
                   value={genders}
                   onChange={setGenders}
-                  allLabel="All genders"
+                  allLabel="all genders"
                   displaySelectedValues
                   emptySelectionMeansAll
                   searchable={false}
-                  emptyMessage="No matching genders"
+                  emptyMessage="no matching genders"
                   options={["Masculine", "Feminine", "Unisex"].map(genderOption => ({
                     value: genderOption,
-                    label: genderOption
+                    label: genderOption.toLowerCase()
                   }))}
                 />
               </label>

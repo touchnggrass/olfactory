@@ -98,7 +98,7 @@ function ReferenceEditDialog({
             variant="unstyled"
             value={draft.gender}
             onChange={event => setDraft(prev => ({ ...prev, gender: event.target.value }))}
-            className="control-input h-10 w-full rounded-lg border border-borderline bg-white pl-7 pr-3 text-sm font-normal normal-case tracking-normal text-ink"
+            className="control-input h-10 w-full rounded-lg border border-borderline bg-white pl-7 pr-3 text-sm font-normal lowercase tracking-normal text-ink"
           >
             <option value="Masculine">Masculine</option>
             <option value="Feminine">Feminine</option>
