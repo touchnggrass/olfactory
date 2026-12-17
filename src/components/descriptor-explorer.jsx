@@ -3,10 +3,10 @@
     // =========================================================================
 
     const DESCRIPTOR_EXPLORER_TABS = [
-      { id: "axes", label: "Axis words" },
-      { id: "qualia", label: "Qualia & taste" },
-      { id: "effect", label: "Effect" },
-      { id: "context", label: "State & scene" }
+      { id: "axes", label: "Axis words", types: ["axis"] },
+      { id: "qualia", label: "Qualia & taste", types: ["qualia", "taste"] },
+      { id: "effect", label: "Effect", types: ["effect"] },
+      { id: "context", label: "State & scene", types: ["state", "scene"] }
     ];
 
     function DescriptorPillGroup({ items, type, wants, onToggleWant, hideUnused = false }) {
@@ -34,6 +34,23 @@
     function DescriptorExplorer({ wants, onToggleWant, onClearWants, hits, shownCount, selectedRef, onSelectRef }) {
       const [activeTab, setActiveTab] = useState("axes");
       const hasWants = wants.size > 0;
+      const selectedDescriptors = DESCRIPTOR_EXPLORER_TABS.map(tab => {
+        const descriptors = [];
+        for (const key of wants) {
+          const descriptor = parseDescriptorFilterKey(key);
+          if (!descriptor || !tab.types.includes(descriptor.type)) continue;
+
+          const axis = descriptor.type === "axis" ? AXES.find(item => item.id === descriptor.id) : null;
+          const label = axis
+            ? `${axis.label}: ${axis.lexicon[axisScoreIndex(descriptor.score)]}`
+            : ["taste", "state", "scene"].includes(descriptor.type)
+              ? `${descriptor.type[0].toUpperCase()}${descriptor.type.slice(1)}: ${descriptor.id}`
+              : descriptor.id;
+          descriptors.push({ key, label });
+        }
+        return { ...tab, descriptors };
+      }).filter(tab => tab.descriptors.length > 0);
+      const selectedCounts = new Map(selectedDescriptors.map(tab => [tab.id, tab.descriptors.length]));
 
       return (
         <div className="rounded-2xl border border-borderline bg-white shadow-sm">
@@ -60,19 +77,29 @@
                 </>
               )}
               <div className="inline-flex w-max max-w-full overflow-x-auto rounded-xl bg-parchment p-1">
-                {DESCRIPTOR_EXPLORER_TABS.map(tab => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${activeTab === tab.id
-                      ? "bg-white text-ink shadow-sm"
-                      : "text-mutedink hover:text-ink"
-                      }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                {DESCRIPTOR_EXPLORER_TABS.map(tab => {
+                  const selectedCount = selectedCounts.get(tab.id) || 0;
+                  return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`flex-shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-xs transition-all ${activeTab === tab.id
+                          ? "bg-white text-ink shadow-sm"
+                          : "text-mutedink hover:text-ink"
+                          }`}
+                      >
+                        <span className={selectedCount > 0 ? "font-bold text-ink" : "font-medium"}>
+                          {tab.label}
+                        </span>
+                        {selectedCount > 0 && (
+                          <span className="ml-1.5 rounded-full bg-ink/10 px-1.5 py-0.5 text-[10px] font-semibold text-ink">
+                            {selectedCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                })}
               </div>
             </div>
           </div>
@@ -171,6 +198,33 @@
 
           {hasWants && (
             <div className="border-t border-borderline px-5 py-3.5">
+              {selectedDescriptors.length > 0 && (
+                <div className="mb-3 space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mutedink">
+                    Selected descriptors
+                  </p>
+                  {selectedDescriptors.map(group => (
+                    <div key={group.id} className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-bold text-ink">
+                        {group.label} <span className="font-semibold text-mutedink">({group.descriptors.length})</span>
+                      </span>
+                      {group.descriptors.map(descriptor => (
+                        <button
+                          key={descriptor.key}
+                          type="button"
+                          onClick={() => onToggleWant(descriptor.key)}
+                          aria-label={`Remove ${descriptor.label} filter`}
+                          title={`Remove ${descriptor.label} filter`}
+                          className="inline-flex items-center gap-1 rounded-full border border-borderline bg-parchment/60 px-2.5 py-1 text-xs text-ink hover:border-ink/40 hover:bg-parchment"
+                        >
+                          {descriptor.label}
+                          <span aria-hidden="true" className="text-mutedink">×</span>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
               {hits.length === 0 ? (
                 <p className="text-sm text-mutedink">
                   No single facet carries all selected descriptors simultaneously — drop a filter.

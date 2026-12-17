@@ -25,6 +25,7 @@
       const [wants, setWants] = useState(new Set());
       const [searchQuery, setSearchQuery] = useState("");
       const [hideEmpty, setHideEmpty] = useState(false);
+      const [hideEmptyFacets, setHideEmptyFacets] = useState(false);
       const [genderFilters, setGenderFilters] = useState(GENDER_FILTER_OPTIONS);
       const [jsonEditorOpen, setJsonEditorOpen] = useState(false);
       const [jsonEditorText, setJsonEditorText] = useState("");
@@ -52,6 +53,17 @@
         () => FAMILIES.filter(family => !hasFamilyReferences(family, referencesByTarget)).length,
         [referencesByTarget]
       );
+
+      const emptyFacetCount = useMemo(
+        () => FLAT_SUBS.filter(({ sub }) => !(referencesByTarget[sub.ref] || []).length).length,
+        [referencesByTarget]
+      );
+
+      useEffect(() => {
+        if (hideEmptyFacets && selectedRef && !(referencesByTarget[selectedRef] || []).length) {
+          setSelectedRef(null);
+        }
+      }, [hideEmptyFacets, selectedRef, referencesByTarget]);
 
       const handleAddReference = useCallback(newItem => {
         setReferences(prev => [newItem, ...prev]);
@@ -636,9 +648,12 @@
       const activeAxisObj = AXES.find(a => a.id === colorMode) || null;
 
       const handleSelectSub = useCallback(ref => {
+        if (hideEmptyFacets && !(referencesByTarget[ref] || []).length) {
+          setHideEmptyFacets(false);
+        }
         setSelectedRef(ref);
         setFocus({ kind: "family", id: WHEEL_SUB_MAP[ref].family.id });
-      }, []);
+      }, [hideEmptyFacets, referencesByTarget]);
 
       const handleSelectFamily = useCallback(famId => {
         setFocus(prev => (prev.kind === "family" && prev.id === famId ? { kind: "all" } : { kind: "family", id: famId }));
@@ -671,6 +686,10 @@
         }
       }, [hideEmpty, referencesByTarget, clearHiddenSelection]);
 
+      const handleToggleHideEmptyFacets = useCallback(() => {
+        setHideEmptyFacets(value => !value);
+      }, []);
+
       const handleChangeGenderFilter = useCallback(nextGenders => {
         setGenderFilters(nextGenders);
         if (hideEmpty) {
@@ -698,6 +717,15 @@
           }
         }
 
+        if (hideEmptyFacets && SUB_LOOKUP[targetKey] && !(referencesByTarget[targetKey] || []).length) {
+          const allGenderReferences = buildReferencesByTarget(references);
+          if ((allGenderReferences[targetKey] || []).length > 0) {
+            setGenderFilters(GENDER_FILTER_OPTIONS);
+          } else {
+            setHideEmptyFacets(false);
+          }
+        }
+
         setActiveView("wheel");
         if (isFamily) {
           setFocus({ kind: "family", id: targetFamily.id });
@@ -707,7 +735,7 @@
           setFocus({ kind: "family", id: targetFamily.id });
         }
         window.scrollTo?.({ top: 0, behavior: "smooth" });
-      }, [hideEmpty, genderFilters, references, referencesByTarget]);
+      }, [hideEmpty, hideEmptyFacets, genderFilters, references, referencesByTarget]);
 
       const handleOpenBrand = useCallback(brand => {
         setReferenceBrandFilter(brand.trim());
@@ -870,6 +898,9 @@
                 hideEmpty={hideEmpty}
                 onToggleHideEmpty={handleToggleHideEmpty}
                 emptyFamilyCount={emptyFamilyCount}
+                hideEmptyFacets={hideEmptyFacets}
+                onToggleHideEmptyFacets={handleToggleHideEmptyFacets}
+                emptyFacetCount={emptyFacetCount}
                 searchQuery={searchQuery}
                 onSearchQueryChange={setSearchQuery}
                 searchResults={searchResults}

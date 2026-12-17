@@ -92,6 +92,7 @@
       bridgeRefs,
       referencesByTarget,
       hideEmpty,
+      hideEmptyFacets,
       onHoverSub,
       onHoverFamily,
       onSelectSub,
@@ -114,34 +115,23 @@
         };
       }, []);
 
-      const populatedFamilyIds = useMemo(
-        () =>
-          FAMILIES
-            .filter(family => hasFamilyReferences(family, referencesByTarget))
-            .map(family => family.id)
-            .join("|"),
-        [referencesByTarget]
-      );
-
       const { wheelFamilies, wheelFamilyMap, wheelSubMap } = useMemo(() => {
-        if (!hideEmpty) {
-          return {
-            wheelFamilies: WHEEL_FAMILIES,
-            wheelFamilyMap: WHEEL_FAMILY_MAP,
-            wheelSubMap: WHEEL_SUB_MAP
-          };
-        }
-        const populatedEntries = FAMILIES
-          .filter(family => populatedFamilyIds.split("|").includes(family.id))
-          .map(family => ({ family, subs: family.subs }));
-        const families = buildWheelFamilies(populatedEntries);
+        const familyEntries = FAMILIES
+          .filter(family => !hideEmpty || hasFamilyReferences(family, referencesByTarget))
+          .map(family => ({
+            family,
+            subs: hideEmptyFacets
+              ? family.subs.filter(sub => (referencesByTarget[sub.ref] || []).length > 0)
+              : family.subs
+          }));
+        const families = buildWheelFamilies(familyEntries);
         const subs = families.flatMap(wf => wf.subs);
         return {
           wheelFamilies: families,
           wheelFamilyMap: Object.fromEntries(families.map(wf => [wf.family.id, wf])),
           wheelSubMap: Object.fromEntries(subs.map(ws => [ws.ref, ws]))
         };
-      }, [hideEmpty, populatedFamilyIds]);
+      }, [hideEmpty, hideEmptyFacets, referencesByTarget]);
 
       const animateToBox = useCallback(target => {
         if (animRef.current !== null) cancelAnimationFrame(animRef.current);
@@ -482,18 +472,22 @@
             fill="var(--wheel-label)"
             textAnchor="middle"
           >
+            {/*
             <text x={400} y={374} fontSize={7} letterSpacing={1.6}>
               {TAXONOMY_META.materialCount} MATERIALS
             </text>
+            */}
             <text x={400} y={391} fontSize={7} letterSpacing={1.6}>
-              {TAXONOMY_META.subfamilyCount} FACETS
+              {Object.keys(wheelSubMap).length} FACETS
             </text>
             <text x={400} y={408} fontSize={7} letterSpacing={1.6}>
-              {TAXONOMY_META.familyCount} FAMILIES
+              {wheelFamilies.length} FAMILIES
             </text>
+            {/*
             <text x={400} y={425} fontSize={7} letterSpacing={1.6}>
               {TAXONOMY_META.axisCount} AXES <i className="fa-solid fa-xmark" aria-hidden="true" /> 7 STEPS
             </text>
+            */}
           </g>
         </svg>
       );

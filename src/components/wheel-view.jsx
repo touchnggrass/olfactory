@@ -8,6 +8,9 @@ function WheelView({
   hideEmpty,
   onToggleHideEmpty,
   emptyFamilyCount,
+  hideEmptyFacets,
+  onToggleHideEmptyFacets,
+  emptyFacetCount,
   searchQuery,
   onSearchQueryChange,
   searchResults,
@@ -166,6 +169,24 @@ function WheelView({
                 {emptyFamilyCount}
               </span>
             </ToggleButton>
+            <ToggleButton
+              onClick={onToggleHideEmptyFacets}
+              active={hideEmptyFacets}
+              variant="custom"
+              title={hideEmptyFacets ? `${emptyFacetCount} facets without examples hidden` : `${emptyFacetCount} facets without examples visible`}
+              aria-label={`${hideEmptyFacets ? "Show" : "Hide"} facets without examples (${emptyFacetCount})`}
+              activeClassName="border-ink bg-ink font-medium text-white"
+              inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors"
+            >
+              <i
+                className={`fa-solid ${hideEmptyFacets ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
+                aria-hidden="true"
+              />
+              <span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${hideEmptyFacets ? "bg-white/20 text-white" : "bg-parchment text-ink"}`}>
+                {emptyFacetCount}
+              </span>
+            </ToggleButton>
           </div>
         </div>
 
@@ -280,6 +301,7 @@ function WheelView({
               bridgeRefs={bridgeRefs}
               referencesByTarget={referencesByTarget}
               hideEmpty={hideEmpty}
+              hideEmptyFacets={hideEmptyFacets}
               onHoverSub={onHoverSub}
               onHoverFamily={onHoverFamily}
               onSelectSub={onSelectSub}
