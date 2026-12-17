@@ -55,7 +55,7 @@ function WheelView({
 
   return (
     <>
-      <div className="rounded-2xl border border-borderline bg-white p-4 shadow-sm space-y-3">
+      <div className="wheel-controls rounded-2xl border border-borderline bg-white p-3 shadow-sm space-y-3 sm:p-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] pt-1 text-mutedink">
@@ -67,28 +67,28 @@ function WheelView({
                   const active = colorMode === mode;
                   const label = mode === "family" ? "Family" : "Reference Coverage";
                   return (
-                    <ToggleButton
+                    <TogglePill
                       key={mode}
                       onClick={() => setColorMode(mode)}
                       active={active}
                       className="lowercase"
+                      label={label}
                     >
-                      {label}
-                    </ToggleButton>
+                    </TogglePill>
                   );
                 })}
               </ToggleButtonGroup>
 
               <ToggleButtonGroup label="Color by axis" className="flex flex-wrap gap-1.5">
                 {AXES.map(axis => (
-                  <ToggleButton
+                  <TogglePill
                     key={axis.id}
                     onClick={() => setColorMode(axis.id)}
                     active={colorMode === axis.id}
                     className="lowercase"
+                    label={axis.label}
                   >
-                    {axis.label}
-                  </ToggleButton>
+                  </TogglePill>
                 ))}
               </ToggleButtonGroup>
 
@@ -138,17 +138,13 @@ function WheelView({
           <div className="flex flex-wrap items-center gap-1.5">
             <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1">
               {genderOptions.map(gender => (
-                <ToggleButton
+                <TogglePill
                   key={gender}
-                  variant="custom"
                   active={genderFilters.includes(gender)}
                   onClick={() => handleToggleGender(gender)}
-                  activeClassName="border-ink bg-ink font-medium text-white"
-                  inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-                  className="rounded-full border px-2.5 py-1 text-[10px] transition-colors"
-                >
-                  {gender}
-                </ToggleButton>
+                  className="lowercase"
+                  label={gender}
+                />
               ))}
             </ToggleButtonGroup>
             <span className="mx-1 h-4 w-px bg-borderline" aria-hidden="true" />
@@ -159,7 +155,7 @@ function WheelView({
               title={hideEmpty ? `${emptyFamilyCount} empty families hidden` : `${emptyFamilyCount} empty families visible`}
               activeClassName="border-ink bg-ink font-medium text-white"
               inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
             >
               <i
                 className={`fa-solid ${hideEmpty ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
@@ -177,7 +173,7 @@ function WheelView({
               aria-label={`${hideEmptyFacets ? "Show" : "Hide"} facets without examples (${emptyFacetCount})`}
               activeClassName="border-ink bg-ink font-medium text-white"
               inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors"
             >
               <i
                 className={`fa-solid ${hideEmptyFacets ? "fa-eye-slash text-rose-400" : "fa-eye text-emerald-500"}`}
@@ -196,21 +192,21 @@ function WheelView({
             value={searchQuery}
             onChange={event => onSearchQueryChange(event.target.value)}
             placeholder={`Find a family, facet, material (${TAXONOMY_META.materialCount}), or reference fragrance…`}
-            className="h-9 w-full rounded-xl border border-borderline bg-parchment/60 pl-3.5 pr-8 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none"
+            className="h-11 w-full rounded-xl border border-borderline bg-parchment/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none sm:h-9 sm:pr-8"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchQueryChange("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-mutedink hover:text-ink"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-xs text-mutedink hover:text-ink sm:right-2.5 sm:h-auto sm:w-auto"
             >
               ✕
             </button>
           )}
 
           {searchResults.length > 0 && (
-            <div className="absolute z-30 mt-1.5 max-h-72 w-full overflow-y-auto rounded-xl border border-borderline bg-white p-1.5 shadow-lg">
+            <div className="absolute z-30 mt-1.5 max-h-[min(18rem,calc(100vh-12rem))] w-full overflow-y-auto rounded-xl border border-borderline bg-white p-1.5 shadow-lg">
               {searchResults.map((res, idx) => {
                 if (res.kind === "ref-family" || res.kind === "ref-sub") {
                   return (
@@ -225,7 +221,7 @@ function WheelView({
                         }
                         onSearchQueryChange("");
                       }}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-parchment"
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-parchment"
                     >
                       <span
                         className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"
@@ -247,7 +243,7 @@ function WheelView({
                       onSelectSub(res.sub.ref);
                       onSearchQueryChange("");
                     }}
-                    className="flex w-full items-baseline gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-parchment"
+                    className="flex min-h-11 w-full items-baseline gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-parchment"
                   >
                     <span
                       className="inline-block h-2 w-2 flex-shrink-0 rounded-full"
@@ -273,7 +269,7 @@ function WheelView({
 
       <div className="flex flex-col items-start gap-6 xl:flex-row">
         <div className="w-full flex-shrink-0 xl:w-[720px]">
-          <div className="relative rounded-2xl border border-borderline bg-white p-3 shadow-sm">
+          <div className="wheel-card relative rounded-2xl border border-borderline bg-white p-3 shadow-sm">
             <div
               className="absolute left-3.5 top-3.5 z-10 transition-opacity duration-300"
               style={{
@@ -284,7 +280,7 @@ function WheelView({
               <button
                 type="button"
                 onClick={onResetWheel}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-borderline bg-parchment px-3 text-xs font-medium text-ink shadow-sm hover:bg-stone-200/70"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-parchment px-3 text-xs font-medium text-ink shadow-sm hover:bg-stone-200/70 sm:h-8"
               >
                 ← Whole map
               </button>
@@ -381,7 +377,7 @@ function WheelView({
               onClear={onClearFamilyFocus}
             />
           ) : (
-            <div className="rounded-2xl border border-dashed border-borderline bg-white p-8 text-center shadow-sm">
+            <div className="rounded-2xl border border-dashed border-borderline bg-white p-5 text-center shadow-sm sm:p-8">
               <h2 className="mt-3 font-editorial text-xl font-semibold text-ink">
                 Pick a family or facet
               </h2>
@@ -405,7 +401,7 @@ function WheelView({
                       onClick={() => onSelectFamily(family.id)}
                       onMouseEnter={() => onHoverFamily(family.id)}
                       onMouseLeave={() => onHoverFamily(null)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-parchment/50 px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-parchment"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-parchment/50 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-parchment"
                     >
                       <span
                         className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"

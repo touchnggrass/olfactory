@@ -839,257 +839,6 @@
       return [state, setState];
     }
 
-    function ColorSelect({ value, onChange, options, allLabel, ariaLabel, searchable = false, searchPlaceholder = "Search options…" }) {
-      const [open, setOpen] = useState(false);
-      const [searchQuery, setSearchQuery] = useState("");
-      const containerRef = useRef(null);
-      const selected = options.find(opt => opt.value === value) || null;
-      const matchingOptions = options.filter(option =>
-        option.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
-      );
-
-      useEffect(() => {
-        if (!open) return;
-        const onPointerDown = e => {
-          if (containerRef.current && !containerRef.current.contains(e.target)) {
-            setOpen(false);
-            setSearchQuery("");
-          }
-        };
-        const onKeyDown = e => {
-          if (e.key === "Escape") {
-            setOpen(false);
-            setSearchQuery("");
-          }
-        };
-        document.addEventListener("mousedown", onPointerDown);
-        document.addEventListener("keydown", onKeyDown);
-        return () => {
-          document.removeEventListener("mousedown", onPointerDown);
-          document.removeEventListener("keydown", onKeyDown);
-        };
-      }, [open]);
-
-      return (
-        <div ref={containerRef} className="relative mt-1">
-          <button
-            type="button"
-            aria-label={ariaLabel}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            onClick={() => {
-              if (open) setSearchQuery("");
-              setOpen(prev => !prev);
-            }}
-            className="flex h-9 w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none"
-          >
-            {selected?.color && (
-              <span
-                className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-                style={{ backgroundColor: selected.color }}
-              />
-            )}
-            <span className="min-w-0 flex-1 truncate">
-              {selected ? selected.label : allLabel}
-            </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="h-3.5 w-3.5 flex-shrink-0 text-mutedink"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
-
-          {open && (
-            <div className="absolute left-0 right-0 z-30 mt-1 rounded-lg border border-borderline bg-white p-1 shadow-lg">
-              {searchable && (
-                <input
-                  type="search"
-                  aria-label={`Search ${ariaLabel.toLowerCase()}`}
-                  value={searchQuery}
-                  onChange={event => setSearchQuery(event.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
-                />
-              )}
-              <div role="listbox" aria-label={ariaLabel} className="max-h-64 overflow-y-auto">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={value === "all"}
-                  onClick={() => {
-                    onChange("all");
-                    setOpen(false);
-                    setSearchQuery("");
-                  }}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${value === "all" ? "bg-parchment font-semibold text-ink" : "text-mutedink hover:bg-parchment/70 hover:text-ink"
-                    }`}
-                >
-                  <span className="min-w-0 flex-1 truncate">{allLabel}</span>
-                  {value === "all" && <i className="fa-solid fa-check text-[10px]" />}
-                </button>
-                {matchingOptions.map(opt => {
-                  const isSelected = value === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        onChange(opt.value);
-                        setOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${isSelected ? "bg-parchment font-semibold text-ink" : "text-ink hover:bg-parchment/70"
-                        }`}
-                    >
-                      {opt.color && (
-                        <span
-                          className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-                          style={{ backgroundColor: opt.color }}
-                        />
-                      )}
-                      <span className="min-w-0 flex-1 truncate">{opt.label}</span>
-                      {isSelected && <i className="fa-solid fa-check text-[10px]" />}
-                    </button>
-                  );
-                })}
-                {searchable && matchingOptions.length === 0 && (
-                  <p className="px-2.5 py-2 text-[10px] text-mutedink">No matching options</p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    function MultiSelectDropdown({
-      value,
-      onChange,
-      options,
-      allLabel,
-      ariaLabel,
-      selectedLabel = "option",
-      searchPlaceholder = "Search options…",
-      emptyMessage = "No matching options"
-    }) {
-      const [open, setOpen] = useState(false);
-      const [query, setQuery] = useState("");
-      const containerRef = useRef(null);
-      const selectedValues = Array.isArray(value) ? value : [];
-      const matchingOptions = options.filter(option =>
-        option.label.toLowerCase().includes(query.trim().toLowerCase())
-      );
-
-      useEffect(() => {
-        if (!open) return;
-        const onPointerDown = e => {
-          if (containerRef.current && !containerRef.current.contains(e.target)) {
-            setOpen(false);
-            setQuery("");
-          }
-        };
-        const onKeyDown = e => {
-          if (e.key === "Escape") {
-            setOpen(false);
-            setQuery("");
-          }
-        };
-        document.addEventListener("mousedown", onPointerDown);
-        document.addEventListener("keydown", onKeyDown);
-        return () => {
-          document.removeEventListener("mousedown", onPointerDown);
-          document.removeEventListener("keydown", onKeyDown);
-        };
-      }, [open]);
-
-      return (
-        <div ref={containerRef} className="relative mt-1">
-          <button
-            type="button"
-            aria-label={ariaLabel}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            onClick={() => setOpen(prev => !prev)}
-            className="flex h-9 w-full items-center gap-2 rounded-lg border border-borderline bg-white px-2.5 text-left text-xs text-ink hover:border-ink/40 focus:border-ink focus:outline-none"
-          >
-            <span className="min-w-0 flex-1 truncate">
-              {selectedValues.length === 0
-                ? allLabel
-                : `${selectedValues.length} ${selectedLabel}${selectedValues.length === 1 ? "" : "s"} selected`}
-            </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              className="h-3.5 w-3.5 flex-shrink-0 text-mutedink"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
-
-          {open && (
-            <div className="absolute left-0 right-0 z-30 mt-1 rounded-lg border border-borderline bg-white p-1 shadow-lg">
-              <input
-                type="search"
-                aria-label={`Search ${ariaLabel.toLowerCase()}`}
-                value={query}
-                onChange={event => setQuery(event.target.value)}
-                placeholder={searchPlaceholder}
-                className="mb-1 h-8 w-full rounded-md border border-borderline px-2 text-xs text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none"
-              />
-              <div role="listbox" aria-label={ariaLabel} aria-multiselectable="true" className="max-h-56 overflow-y-auto">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selectedValues.length === 0}
-                  onClick={() => onChange([])}
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${selectedValues.length === 0 ? "bg-parchment font-semibold text-ink" : "text-mutedink hover:bg-parchment/70 hover:text-ink"}`}
-                >
-                  <span className="min-w-0 flex-1 truncate">{allLabel}</span>
-                  {selectedValues.length === 0 && <i className="fa-solid fa-check text-[10px]" />}
-                </button>
-                {matchingOptions.map(option => {
-                  const isSelected = selectedValues.includes(option.value);
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => onChange(
-                        isSelected
-                          ? selectedValues.filter(selected => selected !== option.value)
-                          : [...selectedValues, option.value]
-                      )}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs ${isSelected ? "bg-parchment font-semibold text-ink" : "text-ink hover:bg-parchment/70"}`}
-                    >
-                      {option.color && (
-                        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
-                      )}
-                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                      {isSelected && <i className="fa-solid fa-check text-[10px]" />}
-                    </button>
-                  );
-                })}
-                {matchingOptions.length === 0 && (
-                  <p className="px-2.5 py-2 text-[10px] text-mutedink">{emptyMessage}</p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-
     function ReferenceFragranceView({ references, onUpdateReference, onRemoveReference, onOpenTarget, onOpenBrand, brandFilter = "", onBrandFilterChange, onEditReference, initialEditingId, onInitialEditConsumed }) {
       const [query, setQuery] = useState("");
       const [genders, setGenders] = useState([]);
@@ -1295,24 +1044,6 @@
         }
       };
 
-      const sortableHeader = (label, key) => (
-        <button
-          type="button"
-          onClick={() => handleSort(key)}
-          aria-pressed={sortBy === key}
-          aria-label={`Sort by ${label}${sortBy === key ? `, ${sortDirection}ending` : ""}`}
-          className="inline-flex cursor-pointer items-center gap-1 text-left hover:text-ink"
-        >
-          {label}
-          {sortBy === key && (
-            <i
-              className={`fa-solid ${sortDirection === "asc" ? "fa-arrow-up" : "fa-arrow-down"}`}
-              aria-hidden="true"
-            />
-          )}
-        </button>
-      );
-
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -1370,8 +1101,9 @@
                   value={genders}
                   onChange={setGenders}
                   allLabel="All genders"
-                  selectedLabel="gender"
-                  searchPlaceholder="Search genders…"
+                  displaySelectedValues
+                  emptySelectionMeansAll
+                  searchable={false}
                   emptyMessage="No matching genders"
                   options={["Masculine", "Feminine", "Unisex"].map(genderOption => ({
                     value: genderOption,
@@ -1440,85 +1172,66 @@
             </div>
           ) : (
             viewMode === "list" ? (
-              <div className="overflow-x-auto rounded-2xl border border-borderline bg-white shadow-sm">
-                <div className="min-w-[640px]">
-                  <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_4.5rem] gap-3 border-b border-borderline bg-parchment/60 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    {sortableHeader("Fragrance", "name")}
-                    {sortableHeader("Brand", "brand")}
-                    {sortableHeader("Gender", "gender")}
-                    {sortableHeader("Families / facets", "family")}
-                    <span className="text-right">Actions</span>
+              <div className="overflow-hidden rounded-2xl border border-borderline bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderline bg-parchment/60 px-3 py-2.5 sm:px-4">
+                  <span className="text-xs font-medium text-mutedink">
+                    {deduplicatedList.length} {deduplicatedList.length === 1 ? "fragrance" : "fragrances"}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+                      <span>Sort by</span>
+                      <SelectControl
+                        variant="compact"
+                        aria-label="Sort reference fragrances"
+                        value={sortBy}
+                        className="max-w-[8rem]"
+                        onChange={event => {
+                          if (event.target.value !== sortBy) handleSort(event.target.value);
+                        }}
+                      >
+                        <option value="default">Default</option>
+                        <option value="name">Fragrance</option>
+                        <option value="brand">Brand</option>
+                        <option value="gender">Gender</option>
+                        <option value="family">Family & facet count</option>
+                      </SelectControl>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setSortDirection(current => current === "asc" ? "desc" : "asc")}
+                      aria-label={`Change to ${sortDirection === "asc" ? "descending" : "ascending"} order`}
+                      title={`Currently ${sortDirection === "asc" ? "ascending" : "descending"}`}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-borderline bg-white px-2 text-[10px] font-medium text-ink hover:bg-stone-100"
+                    >
+                      <i
+                        className={`fa-solid ${sortDirection === "asc" ? "fa-arrow-up" : "fa-arrow-down"}`}
+                        aria-hidden="true"
+                      />
+                      {sortDirection === "asc" ? "Ascending" : "Descending"}
+                    </button>
                   </div>
-                  <div className="divide-y divide-borderline">
-                    {deduplicatedList.map(({ item }) => {
-                      return (
-                        <div key={`${(item.brand || "").toLocaleLowerCase()}::${(item.name || "").toLocaleLowerCase()}`} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_4.5rem] items-center gap-3 px-4 py-3 text-xs">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="flex h-9 w-7 flex-shrink-0 items-center justify-center overflow-hidden rounded border border-borderline bg-parchment text-[8px] text-mutedink dark-white-bg">
-                                <FragranceImage
-                                  src={item.imageUrl}
-                                  name={item.name}
-                                  source={item.source}
-                                  imageClassName="h-full w-full remove-img-bg object-contain p-0.5"
-                                  fallbackClassName="px-1 text-center"
-                                  buttonClassName="h-full w-full"
-                                  onActivate={() => onEditReference?.(item.id)}
-                                />
-                              </span>
-                              {item.url ? (
-                                <a
-                                  href={item.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="truncate font-semibold text-ink underline-offset-2 hover:underline"
-                                  title={item.name}
-                                >
-                                  {item.name}
-                                </a>
-                              ) : (
-                                <span className="truncate font-semibold text-ink" title={item.name}>{item.name}</span>
-                              )}
-                            </div>
-                          </div>
-                          {item.brand
-                            ? <BrandChip brand={item.brand} onClick={() => handleSelectBrand(item.brand)} />
-                            : <span className="truncate text-mutedink">—</span>}
-                          <GenderChip gender={item.gender || "Unisex"} variant="text" />
-                          <ReferenceFacetPills
-                            item={item}
-                            onOpenTarget={onOpenTarget}
-                            onUpdateReference={onUpdateReference}
-                            removable={false}
-                            compact
-                          />
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setViewMode("cards");
-                                onEditReference?.(item.id);
-                              }}
-                              aria-label={`Edit ${item.name}`}
-                              title="Edit reference"
-                              className="h-7 w-7 rounded-md text-mutedink hover:bg-stone-100 hover:text-ink"
-                            >
-                              <i className="fa-solid fa-pen" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onRemoveReference(item.id)}
-                              aria-label={`Remove ${item.name}`}
-                              title="Remove reference"
-                              className="h-7 w-7 rounded-md text-red-600 hover:bg-red-50"
-                            >
-                              <i className="fa-solid fa-xmark" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                </div>
+                <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_4.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
+                  <span>Fragrance & brand</span>
+                  <span>Gender</span>
+                  <span>Families & facets</span>
+                  <span className="text-right">Actions</span>
+                </div>
+                <div className="divide-y divide-borderline">
+                  {deduplicatedList.map(({ item }) => (
+                    <ReferenceListItem
+                      key={`${(item.brand || "").toLocaleLowerCase()}::${(item.name || "").toLocaleLowerCase()}`}
+                      item={item}
+                      onEdit={() => {
+                        setViewMode("cards");
+                        onEditReference?.(item.id);
+                      }}
+                      onEditImage={() => onEditReference?.(item.id)}
+                      onRemove={() => onRemoveReference(item.id)}
+                      onSelectBrand={handleSelectBrand}
+                      onOpenTarget={onOpenTarget}
+                    />
+                  ))}
                 </div>
               </div>
             ) : (
@@ -1538,86 +1251,17 @@
                       </span>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {rows.map(({ item, family: rowFamily, sub }) => {
-                        return (
-                          <article key={item.id} className="overflow-hidden rounded-2xl border border-borderline bg-white shadow-sm">
-                              <div className="flex gap-3 p-4">
-                                <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-borderline bg-parchment flex items-center justify-center dark-white-bg">
-                                  <FragranceImage
-                                    src={item.imageUrl}
-                                    name={item.name}
-                                    source={item.source}
-                                    imageClassName="h-full w-full object-contain remove-img-bg p-1"
-                                    onActivate={() => onEditReference?.(item.id)}
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                      {item.url ? (
-                                        <a
-                                          href={item.url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="block truncate text-sm font-semibold text-ink underline-offset-2 hover:underline"
-                                          title={item.name}
-                                        >
-                                          {item.name}
-                                        </a>
-                                      ) : (
-                                        <h2 className="truncate text-sm font-semibold text-ink" title={item.name}>{item.name}</h2>
-                                      )}
-                                      {item.brand && (
-                                        <BrandChip
-                                          brand={item.brand}
-                                          onClick={() => handleSelectBrand(item.brand)}
-                                        />
-                                      )}
-                                    </div>
-                                    <div className="flex flex-shrink-0 items-center gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => onEditReference?.(item.id)}
-                                        aria-label="Edit reference"
-                                        title="Edit"
-                                        className="rounded-md px-2 py-1 text-[10px] text-mutedink hover:bg-stone-100 hover:text-ink"
-                                      >
-                                        <i className="fa-solid fa-pen" aria-hidden="true" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => onRemoveReference(item.id)}
-                                        aria-label="Remove reference"
-                                        title="Remove reference"
-                                        className="rounded-md px-2 py-1 text-[10px] text-red-600 hover:bg-red-50"
-                                      >
-                                        <i className="fa-solid fa-xmark" aria-hidden="true" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                  <div className="mt-2 flex flex-wrap gap-1">
-                                    <GenderChip gender={item.gender || "Unisex"} className="text-xs" />
-                                    {item.url && (
-                                      <ReferenceSourceChip
-                                        source={item.source || "Source"}
-                                        href={item.url}
-                                        className="h-6 leading-none"
-                                      />
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            <div className="flex flex-wrap gap-3 border-t border-borderline px-4 py-3">
-                              <NoteList notes={item.notes} mode="combined" limit={8} className="flex flex-wrap gap-1 text-[10px]" />
-                              <ReferenceFacetPills
-                                item={item}
-                                onOpenTarget={onOpenTarget}
-                                onUpdateReference={onUpdateReference}
-                              />
-                            </div>
-                          </article>
-                        );
-                      })}
+                      {rows.map(({ item }) => (
+                        <ReferenceCard
+                          key={item.id}
+                          item={item}
+                          onEdit={() => onEditReference?.(item.id)}
+                          onRemove={() => onRemoveReference(item.id)}
+                          onSelectBrand={handleSelectBrand}
+                          onOpenTarget={onOpenTarget}
+                          onUpdateReference={onUpdateReference}
+                        />
+                      ))}
                     </div>
                   </section>
                 ))}

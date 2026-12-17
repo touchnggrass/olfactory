@@ -17,14 +17,14 @@ function FamilyFacetChip({
   const commonClass = variant === "plain"
     ? "inline-flex items-center gap-1.5 text-mutedink"
     : compact
-      ? "inline-flex h-6 items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-[10px] text-ink hover:border-ink/40"
+      ? "inline-flex h-auto min-h-6 items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-[10px] text-ink hover:border-ink/40 sm:h-6"
       : "inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-borderline bg-parchment px-2 text-[10px] text-ink transition-colors hover:border-ink/40";
   const removeWrapperClass =
     "inline-flex max-w-full items-center overflow-hidden rounded-full border border-borderline bg-parchment text-[10px] text-ink";
   const content = (
     <>
       <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ backgroundColor: color || "#aaa" }} />
-      <span className="min-w-0 truncate">{typeLabel}{label}</span>
+      <span className={`min-w-0 ${compact ? "whitespace-normal break-words sm:truncate" : "truncate"}`}>{typeLabel}{label}</span>
     </>
   );
   const selectionProps = selected === undefined ? {} : { "aria-pressed": selected };
@@ -86,104 +86,6 @@ function FamilyFacetChipList({
           />
         );
       })}
-    </div>
-  );
-}
-
-function FamilyFacetList({
-  items,
-  selectedValues = [],
-  onSelect,
-  onItemMouseDown,
-  className = "space-y-0.5",
-  itemClassName = "",
-  size = "md"
-}) {
-  const selected = selectedValues instanceof Set ? selectedValues : new Set(selectedValues);
-  return (
-    <div className={className}>
-      {items.map(item => {
-        const isFacet = Boolean(item.sub);
-        const key = isFacet ? item.sub.ref : item.family.id;
-        const isSelected = selected.has(key);
-        const color = isFacet
-          ? SUB_PALETTE[item.sub.ref]?.base
-          : FAMILY_PALETTE[item.family.id]?.base;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onSelect?.(item)}
-            onMouseDown={event => onItemMouseDown?.(event, item)}
-            aria-pressed={isSelected}
-            className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left ${size === "sm" ? "text-[10px]" : "text-xs"} ${isSelected ? "bg-parchment font-semibold text-ink" : "text-mutedink hover:bg-parchment/70"} ${itemClassName}`}
-          >
-            <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: color || "#aaa" }} />
-            <span className="min-w-0 flex-1 truncate text-ink">
-              {isFacet ? item.sub.name : item.family.name}
-            </span>
-            {isFacet && <span className="truncate text-[10px] text-mutedink">{item.family.name}</span>}
-            {isSelected && <i className="fa-solid fa-check text-[10px]" aria-hidden="true" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function FamilyFacetSelector({
-  items,
-  selectedValues = [],
-  onSelect,
-  onItemMouseDown,
-  onInputFocus,
-  query = "",
-  onQueryChange,
-  ariaLabel,
-  inputRole,
-  inputExpanded,
-  placeholder = "Search families or facets…",
-  showList = true,
-  leadingColor,
-  inputClassName = "h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400",
-  listClassName = "mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1",
-  size = "md",
-  emptyMessage = "No matching families or facets",
-  className = ""
-}) {
-  return (
-    <div className={`relative ${className}`}>
-      {leadingColor && (
-        <span
-          className="pointer-events-none absolute left-2 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full"
-          style={{ backgroundColor: leadingColor }}
-        />
-      )}
-      <input
-        type="search"
-        aria-label={ariaLabel}
-        role={inputRole}
-        aria-expanded={inputExpanded}
-        value={query}
-        onFocus={onInputFocus}
-        onChange={event => onQueryChange?.(event.target.value)}
-        placeholder={placeholder}
-        className={`${leadingColor ? "pl-5.5 pr-2" : "px-2"} ${inputClassName}`}
-      />
-      {showList && (
-        <div className={listClassName}>
-          <FamilyFacetList
-            items={items}
-            selectedValues={selectedValues}
-            onSelect={onSelect}
-            onItemMouseDown={onItemMouseDown}
-            size={size}
-          />
-          {items.length === 0 && (
-            <p className="px-2.5 py-2 text-[10px] text-mutedink">{emptyMessage}</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -284,7 +186,7 @@ function ReferenceSourceChip({ source = "Source", href, className = "" }) {
   );
 }
 
-function BrandChip({ brand, onClick, className = "" }) {
+function BrandChip({ brand, onClick, className = "", wrap = false }) {
   if (!brand) return null;
   const isInteractive = typeof onClick === "function";
   const chipClass = `inline-flex max-w-full items-center rounded-full text-xs text-ink transition-colors ${isInteractive ? "cursor-pointer hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" : ""} ${className}`;
@@ -303,7 +205,7 @@ function BrandChip({ brand, onClick, className = "" }) {
       title={isInteractive ? `Show fragrances by ${brand}` : undefined}
       className={chipClass}
     >
-      <span className="truncate">{brand}</span>
+      <span className={wrap ? "min-w-0 whitespace-normal break-words sm:truncate" : "truncate"}>{brand}</span>
     </span>
   );
 }
@@ -348,58 +250,4 @@ function FragranceImage({
       {image}
     </button>
   ) : image;
-}
-
-function SelectControl({ variant = "form", className = "", ...props }) {
-  const variants = {
-    form: "h-9 w-full rounded-lg border border-borderline bg-white px-2.5 text-xs text-ink focus:border-ink focus:outline-none",
-    compact: "h-8 rounded-lg border border-borderline bg-white px-2 text-xs text-ink focus:border-ink focus:outline-none",
-    unstyled: ""
-  };
-  return <select {...props} className={`${variants[variant] || ""} ${className}`} />;
-}
-
-function ToggleButton({
-  active,
-  onClick,
-  children,
-  variant = "pill",
-  className = "",
-  activeClassName,
-  inactiveClassName,
-  ...props
-}) {
-  const variants = {
-    pill: {
-      base: "rounded-full border px-3 py-1 text-xs transition-colors",
-      active: "border-ink bg-ink font-medium text-white",
-      inactive: "border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-    },
-    segment: {
-      base: "h-7 rounded-md px-2.5 text-xs",
-      active: "bg-white font-semibold text-ink shadow-sm",
-      inactive: "text-mutedink hover:text-ink"
-    },
-    custom: { base: "", active: "", inactive: "" }
-  };
-  const style = variants[variant] || variants.pill;
-  return (
-    <button
-      {...props}
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`${style.base} ${active ? activeClassName ?? style.active : inactiveClassName ?? style.inactive} ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ToggleButtonGroup({ children, label, className = "" }) {
-  return (
-    <div role="group" aria-label={label} className={className}>
-      {children}
-    </div>
-  );
 }

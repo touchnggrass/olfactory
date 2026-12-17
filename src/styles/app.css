@@ -201,11 +201,20 @@ summary {
 }
 
 @media (max-width: 767px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
   .wheel-mobile-family-view .wheel-facet-layer {
     display: none;
   }
 
   .wheel-svg {
+    aspect-ratio: 1 / 1;
     max-height: none;
     width: calc(100% + 24px) !important;
     max-width: none;
@@ -213,13 +222,44 @@ summary {
     margin-right: -12px;
   }
 
+  .wheel-card {
+    overflow: hidden;
+  }
+
+  .wheel-controls {
+    border-radius: 1rem;
+  }
+
+  .responsive-main {
+    max-width: 100vw;
+  }
+
   .responsive-header {
     align-items: flex-start;
+  }
+
+  .responsive-header > :first-child {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .responsive-header-actions {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .responsive-header-actions > .details,
+  .responsive-header-actions details {
+    min-height: 44px;
+  }
+
+  .responsive-header-actions button,
+  .responsive-header-actions summary {
+    min-height: 44px;
+  }
+
+  .wheel-controls input {
+    font-size: 16px;
   }
 }
 

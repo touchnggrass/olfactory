@@ -15,47 +15,6 @@
       );
     }
 
-    function DescriptorPill({ label, active, onClick, title }) {
-      const baseClass =
-        "rounded-full border px-2.5 py-0.5 text-xs transition-colors " +
-        (active
-          ? "border-ink bg-ink text-white"
-          : "border-borderline text-mutedink hover:border-ink/40 hover:text-ink");
-      return onClick ? (
-        <ToggleButton
-          variant="custom"
-          onClick={onClick}
-          title={title}
-          active={!!active}
-          className="rounded-full border px-2.5 py-0.5 text-xs transition-colors"
-          activeClassName="border-ink bg-ink text-white"
-          inactiveClassName="border-borderline text-mutedink hover:border-ink/40 hover:text-ink"
-        >
-          {label}
-        </ToggleButton>
-      ) : (
-        <span className={baseClass}>{label}</span>
-      );
-    }
-
-    function TogglePill({ label, count, active, onClick, title, style }) {
-      return (
-        <ToggleButton
-          onClick={onClick}
-          title={title}
-          active={active}
-          variant="custom"
-          className="rounded-full border px-2.5 py-1 text-xs transition-colors"
-          activeClassName={style ? "" : "border-ink bg-ink text-white"}
-          inactiveClassName={style ? "" : "border-borderline text-mutedink hover:border-ink/40 hover:text-ink"}
-          style={style}
-        >
-          {label}
-          {count !== undefined && <span className="ml-1 opacity-50">{count}</span>}
-        </ToggleButton>
-      );
-    }
-
     function AxisScoreRow({ axisIndex, score, active, onToggle }) {
       const axis = AXES[axisIndex];
       const scoreIndex = axisScoreIndex(score);
@@ -157,7 +116,7 @@
           {sub.state.length > 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
               {sub.state.map(st => (
-                <DescriptorPill
+                <TogglePill
                   key={st}
                   label={st}
                   active={wants.has(createDescriptorFilterKey("state", st))}
@@ -211,7 +170,7 @@
                     ...sub.qualia.map(tag => ({ tag, type: "qualia" })),
                     ...sub.taste.map(tag => ({ tag, type: "taste" }))
                   ].map(({ tag, type }) => (
-                    <DescriptorPill
+                    <TogglePill
                       key={`${type}:${tag}`}
                       label={tag}
                       active={wants.has(createDescriptorFilterKey(type, tag))}
@@ -228,7 +187,7 @@
                 <SectionHeading hint="— psychological register">Effect</SectionHeading>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {sub.effects.map(eff => (
-                    <DescriptorPill
+                    <TogglePill
                       key={eff}
                       label={eff}
                       active={wants.has(createDescriptorFilterKey("effect", eff))}
@@ -245,7 +204,7 @@
                 <SectionHeading>Scene</SectionHeading>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {sub.scenes.map(sc => (
-                    <DescriptorPill
+                    <TogglePill
                       key={sc}
                       label={sc}
                       active={wants.has(createDescriptorFilterKey("scene", sc))}

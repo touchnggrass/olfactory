@@ -31,6 +31,9 @@
       const [jsonEditorText, setJsonEditorText] = useState("");
       const [jsonEditorError, setJsonEditorError] = useState("");
       const [jsonEditorCopied, setJsonEditorCopied] = useState(false);
+      const [pasteImportOpen, setPasteImportOpen] = useState(false);
+      const [pasteImportText, setPasteImportText] = useState("");
+      const [pasteImportError, setPasteImportError] = useState("");
       const [references, setReferences] = useStoredState(STORAGE_KEY, []);
       const fileInputRef = useRef(null);
       const jsonDbMenuRef = useRef(null);
@@ -310,14 +313,14 @@
 
       // Import Reference Fragrances from JSON
       const importJsonText = useCallback(
-        text => {
+        (text, onError = message => window.alert(message)) => {
           try {
             const parsed = JSON.parse(text);
             const { normalized, skippedCount } = normalizeReferenceImport(parsed, []);
 
             if (normalized.length === 0) {
-              window.alert("No valid fragrance entries found in the JSON.");
-              return;
+              onError("No valid fragrance entries found in the JSON.");
+              return false;
             }
             if (skippedCount > 0 && normalized.length < 2) {
               window.alert(
@@ -336,9 +339,11 @@
               if (fresh[0] && normalized.length === 1) setReferenceEditId(fresh[0].id);
               return fresh.length > 0 ? [...fresh, ...prev] : prev;
             });
+            return true;
           } catch (err) {
             console.error("Failed to import JSON:", err);
-            window.alert("Could not import this JSON. Check its format and try again.");
+            onError("Could not import this JSON. Check its format and try again.");
+            return false;
           }
         },
         []
@@ -350,6 +355,7 @@
           if (!file) return;
           const reader = new FileReader();
           reader.onload = ev => importJsonText(ev.target.result);
+          reader.onerror = () => window.alert("Could not read this file. Please try another JSON file.");
           reader.readAsText(file);
           e.target.value = "";
         },
@@ -458,39 +464,47 @@
         }
       }, [jsonEditorText, references, hideEmpty, genderFilters, clearHiddenSelection]);
 
-      const handleImport = useCallback(async () => {
+      const handleImportFile = useCallback(() => {
         jsonDbMenuRef.current.open = false;
-
-        try {
-          if (navigator.clipboard?.readText) {
-            const text = (await navigator.clipboard.readText()).trim();
-            if (text) {
-              try {
-                JSON.parse(text);
-                importJsonText(text);
-                return;
-              } catch {
-                if (/^https?:\/\//i.test(text)) {
-                  try {
-                    const response = await fetch(text);
-                    if (!response.ok) {
-                      throw new Error(`The link returned HTTP ${response.status}.`);
-                    }
-                    importJsonText(await response.text());
-                    return;
-                  } catch (err) {
-                    console.error("Failed to import JSON from clipboard URL:", err);
-                  }
-                }
-              }
-            }
-          }
-        } catch (err) {
-          console.error("Failed to read JSON or URL from clipboard:", err);
-        }
-
         fileInputRef.current?.click();
-      }, [importJsonText]);
+      }, []);
+
+      const handleReadClipboardForImport = useCallback(async () => {
+        try {
+          if (!navigator.clipboard?.readText) {
+            setPasteImportError("Clipboard access is unavailable here. Tap the text box, then press and hold to paste.");
+            return;
+          }
+          let text = (await navigator.clipboard.readText()).trim();
+          if (!text) {
+            setPasteImportError("The clipboard is empty. Tap the text box, then press and hold to paste JSON.");
+            return;
+          }
+          if (/^https?:\/\//i.test(text)) {
+            const response = await fetch(text);
+            if (!response.ok) {
+              throw new Error(`The link returned HTTP ${response.status}.`);
+            }
+            text = await response.text();
+          }
+          setPasteImportText(text);
+          setPasteImportError("");
+        } catch (err) {
+          console.warn("Clipboard read unavailable; use the text field's Paste action.", err);
+          setPasteImportError(
+            err.message || "Clipboard access was denied. Tap the text box, then press and hold to paste JSON."
+          );
+        }
+      }, []);
+
+      const handlePasteImport = useCallback(() => {
+        const imported = importJsonText(pasteImportText, setPasteImportError);
+        if (imported) {
+          setPasteImportOpen(false);
+          setPasteImportText("");
+          setPasteImportError("");
+        }
+      }, [importJsonText, pasteImportText]);
 
       // Parsed Descriptor Filters
       const parsedWants = useMemo(() => {
@@ -754,12 +768,9 @@
       return (
         <div className="min-h-screen flex flex-col">
           {/* Top Navigation Bar (Purefumez branding and auth completely removed) */}
-          <header className="sticky top-0 z-40 border-b border-borderline bg-parchment/95 backdrop-blur">
-            <div className="responsive-header mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <header className="sticky top-0 z-40 border-b border-borderline bg-parchment/95 backdrop-blur pt-[env(safe-area-inset-top)]">
+            <div className="responsive-header mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 py-2 sm:gap-4 sm:px-6 sm:py-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-borderline bg-white shadow-sm">
-                  <span className="h-3 w-3 rounded-full bg-ink" />
-                </div>
                 <div>
                   <span className="font-editorial text-lg font-semibold tracking-tight text-ink">
                     <a href="/">Olfactive Map</a>
@@ -813,18 +824,30 @@
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="application/json,.json"
+                  accept="application/json,text/json,.json"
                   onChange={handleImportJson}
                   className="hidden"
                 />
                 <button
                   type="button"
-                  onClick={handleImport}
-                  aria-label="Import JSON"
-                  title="Import JSON"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-borderline bg-white text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                  onClick={() => {
+                    jsonDbMenuRef.current.open = false;
+                    setPasteImportText("");
+                    setPasteImportError("");
+                    setPasteImportOpen(true);
+                  }}
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
                 >
-                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                  <i className="fa-regular fa-clipboard" aria-hidden="true" />
+                  Paste JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={handleImportFile}
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
+                >
+                  <i className="fa-solid fa-file-import" aria-hidden="true" />
+                  Import file
                 </button>
                 <details
                   ref={jsonDbMenuRef}
@@ -873,7 +896,7 @@
           </header>
 
           {/* Main Content */}
-          <main className="mx-auto w-full max-w-[1600px] flex-1 space-y-5 px-4 pb-16 pt-6 sm:px-6">
+          <main className="responsive-main mx-auto w-full max-w-[1600px] flex-1 space-y-4 px-2 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-3 sm:space-y-5 sm:px-6 sm:pt-6">
             {activeView === "references" ? (
               <ReferenceFragranceView
                 references={references}
@@ -940,335 +963,56 @@
           </main>
 
           {referenceEditId && referenceEditDraft && (
-            <ModalShell
-              title="Edit"
-              subtitle={references.find(reference => reference.id === referenceEditId)?.name || "Reference"}
-              ariaLabel="Edit reference fragrance"
+            <ReferenceEditDialog
+              reference={references.find(reference => reference.id === referenceEditId)}
+              draft={referenceEditDraft}
+              setDraft={setReferenceEditDraft}
+              referenceJsonVisible={referenceJsonVisible}
+              onToggleJson={() => setReferenceJsonVisible(prev => !prev)}
+              referenceJsonCopied={referenceJsonCopied}
+              onCopyReferenceJson={handleCopyReferenceJson}
+              referenceJsonPreview={referenceJsonPreview}
               onClose={() => {
                 setReferenceEditId(null);
                 setReferenceEditDraft(null);
               }}
-              closeLabel="Close edit dialog"
-              headerActions={
-                <ToggleButton
-                  onClick={() => setReferenceJsonVisible(prev => !prev)}
-                  active={referenceJsonVisible}
-                  variant="custom"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium"
-                  activeClassName="border-ink bg-ink text-white"
-                  inactiveClassName="border-borderline text-mutedink hover:bg-parchment hover:text-ink"
-                >
-                  <i className="fa-solid fa-braces" aria-hidden="true" />
-                  {referenceJsonVisible ? "Hide JSON" : "Show JSON"}
-                </ToggleButton>
-              }
-            >
-                  {referenceJsonVisible && (
-                    <div className="rounded-xl border border-borderline bg-parchment/60 p-3">
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mutedink">
-                          JSON DB Information
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleCopyReferenceJson}
-                          className="h-7 rounded-md border border-borderline bg-white px-2.5 text-xs text-mutedink hover:text-ink"
-                        >
-                          {referenceJsonCopied ? "Copied" : "Copy JSON"}
-                        </button>
-                      </div>
-                      <pre className="max-h-64 overflow-auto rounded-lg border border-borderline bg-white p-3 text-[11px] leading-relaxed text-ink">
-                        <code>{referenceJsonPreview}</code>
-                      </pre>
-                    </div>
-                  )}
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                      Fragrance Name
-                      <input
-                        type="text"
-                        value={referenceEditDraft.name}
-                        onChange={event => setReferenceEditDraft(prev => ({ ...prev, name: event.target.value }))}
-                        className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
-                      />
-                    </label>
-                    <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                      Brand
-                      <input
-                        type="text"
-                        value={referenceEditDraft.brand}
-                        onChange={event => setReferenceEditDraft(prev => ({ ...prev, brand: event.target.value }))}
-                        className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
-                      />
-                    </label>
-                  </div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    Reference URL
-                    <input
-                      type="url"
-                      value={referenceEditDraft.url}
-                      onChange={event => setReferenceEditDraft(prev => ({ ...prev, url: event.target.value }))}
-                      className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
-                    />
-                  </label>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    Image URL
-                    <input
-                      type="url"
-                      value={referenceEditDraft.imageUrl}
-                      onChange={event => setReferenceEditDraft(prev => ({ ...prev, imageUrl: event.target.value }))}
-                      className="mt-1 h-8 w-full rounded-md border border-borderline bg-white px-2 text-xs font-normal normal-case tracking-normal text-ink"
-                    />
-                  </label>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                    Gender
-                    <div className="relative mt-1">
-                      <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs">
-                        <GenderIcon gender={referenceEditDraft.gender} />
-                      </span>
-                      <SelectControl
-                        variant="unstyled"
-                        value={referenceEditDraft.gender}
-                        onChange={event => setReferenceEditDraft(prev => ({ ...prev, gender: event.target.value }))}
-                        className="h-8 w-full rounded-md border border-borderline bg-white pl-7 pr-2 text-xs font-normal normal-case tracking-normal text-ink"
-                      >
-                        <option value="Masculine">Masculine</option>
-                        <option value="Feminine">Feminine</option>
-                        <option value="Unisex">Unisex</option>
-                      </SelectControl>
-                    </div>
-                  </label>
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Notes</span>
-                      <ToggleButtonGroup label="Note entry format" className="inline-flex rounded-lg border border-borderline bg-parchment/60 p-0.5">
-                        <ToggleButton
-                          variant="segment"
-                          onClick={() => setReferenceEditDraft(prev => ({ ...prev, notesMode: "pyramid" }))}
-                          active={referenceEditDraft.notesMode === "pyramid"}
-                        >
-                          Pyramid
-                        </ToggleButton>
-                        <ToggleButton
-                          variant="segment"
-                          onClick={() => setReferenceEditDraft(prev => ({ ...prev, notesMode: "all" }))}
-                          active={referenceEditDraft.notesMode === "all"}
-                        >
-                          All notes
-                        </ToggleButton>
-                      </ToggleButtonGroup>
-                    </div>
-                    {referenceEditDraft.notesMode === "pyramid" ? (
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        {[
-                          ["topNotesText", "Top", "Bergamot, Apple"],
-                          ["heartNotesText", "Heart", "Rose, Ceylon tea"],
-                          ["baseNotesText", "Base", "Musk, Oakmoss"]
-                        ].map(([field, label, placeholder]) => (
-                          <label key={field} className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                            {label} notes
-                            <textarea
-                              rows={2}
-                              value={referenceEditDraft[field]}
-                              onChange={event => setReferenceEditDraft(prev => ({ ...prev, [field]: event.target.value }))}
-                              placeholder={placeholder}
-                              className="mt-1 w-full resize-y rounded-md border border-borderline bg-white px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-ink placeholder:text-stone-400"
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    ) : (
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                        All notes
-                        <textarea
-                          rows={3}
-                          value={referenceEditDraft.notesText}
-                          onChange={event => setReferenceEditDraft(prev => ({ ...prev, notesText: event.target.value }))}
-                          placeholder="Bergamot, Rose, Musk, Oakmoss"
-                          className="mt-1 w-full resize-y rounded-md border border-borderline bg-white px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-ink placeholder:text-stone-400"
-                        />
-                      </label>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div>
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                        Families
-                      </label>
-                      <FamilyFacetSelector
-                        ariaLabel="Search families"
-                        query={referenceEditDraft.familyQuery}
-                        onQueryChange={value => setReferenceEditDraft(prev => ({ ...prev, familyQuery: value }))}
-                        placeholder="Search families…"
-                        inputClassName="mt-1 h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400"
-                        listClassName="mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1"
-                        items={FAMILIES
-                          .filter(family => family.name.toLowerCase().includes((referenceEditDraft.familyQuery || "").trim().toLowerCase()))
-                          .sort((a, b) => {
-                            const aSelected = referenceEditDraft.familyIds.includes(a.id);
-                            const bSelected = referenceEditDraft.familyIds.includes(b.id);
-                            return Number(bSelected) - Number(aSelected) || a.name.localeCompare(b.name);
-                          })
-                          .map(family => ({ family }))}
-                        selectedValues={referenceEditDraft.familyIds}
-                        onSelect={({ family }) => setReferenceEditDraft(prev => {
-                          const selected = prev.familyIds.includes(family.id);
-                          return {
-                            ...prev,
-                            familyIds: selected
-                              ? prev.familyIds.filter(id => id !== family.id)
-                              : [...prev.familyIds, family.id],
-                            facetRefs: selected
-                              ? prev.facetRefs.filter(ref => SUB_LOOKUP[ref]?.family.id !== family.id)
-                              : prev.facetRefs
-                          };
-                        })}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-                        Facets
-                      </label>
-                      <FamilyFacetSelector
-                        ariaLabel="Search facets"
-                        query={referenceEditDraft.facetQuery}
-                        onQueryChange={value => setReferenceEditDraft(prev => ({ ...prev, facetQuery: value }))}
-                        placeholder="Search facets or families…"
-                        inputClassName="mt-1 h-8 w-full rounded-md border border-borderline bg-white text-xs text-ink placeholder:text-stone-400"
-                        listClassName="mt-1.5 max-h-32 overflow-y-auto rounded-md border border-borderline bg-white p-1"
-                        items={FLAT_SUBS
-                          .filter(({ family, sub }) => {
-                            const q = (referenceEditDraft.facetQuery || "").trim().toLowerCase();
-                            return !q || sub.name.toLowerCase().includes(q) || family.name.toLowerCase().includes(q) ||
-                              `${family.name} · ${sub.name}`.toLowerCase().includes(q);
-                          })
-                          .sort((a, b) => {
-                            const aSelected = referenceEditDraft.facetRefs.includes(a.sub.ref);
-                            const bSelected = referenceEditDraft.facetRefs.includes(b.sub.ref);
-                            return Number(bSelected) - Number(aSelected) || a.sub.name.localeCompare(b.sub.name);
-                          })
-                          .slice(0, 159)}
-                        selectedValues={referenceEditDraft.facetRefs}
-                        onSelect={({ family, sub }) => setReferenceEditDraft(prev => {
-                          const selected = prev.facetRefs.includes(sub.ref);
-                          return {
-                            ...prev,
-                            familyIds: selected || prev.familyIds.includes(family.id)
-                              ? prev.familyIds
-                              : [...prev.familyIds, family.id],
-                            facetRefs: selected
-                              ? prev.facetRefs.filter(ref => ref !== sub.ref)
-                              : [...prev.facetRefs, sub.ref]
-                          };
-                        })}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReferenceEditId(null);
-                        setReferenceEditDraft(null);
-                      }}
-                      className="h-8 rounded-md border border-borderline px-2.5 text-xs text-mutedink"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={saveReferenceEdit}
-                      className="h-8 rounded-md bg-ink px-2.5 text-xs font-medium text-white"
-                    >
-                      Save
-                    </button>
-                  </div>
-            </ModalShell>
+              onSave={saveReferenceEdit}
+            />
           )}
 
-          {jsonEditorOpen && (
-            <ModalShell
-              title="Reference JSON Database"
-              titleId="json-db-editor-title"
-              subtitle={<>Edit entries, notes, <code>familyIds</code>, or <code>facetRefs</code> directly. Saving replaces the current database.</>}
-              maxWidth="max-w-4xl"
-              onClose={() => setJsonEditorOpen(false)}
-              closeLabel="Close JSON DB editor"
-              bodyClassName="flex flex-1 flex-col gap-3 overflow-y-auto p-5"
-              footer={
-                <>
-                  <button
-                    type="button"
-                    onClick={handleDeleteAllReferences}
-                    disabled={references.length === 0}
-                    className="mr-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <i className="fa-solid fa-trash" aria-hidden="true"></i> Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setJsonEditorOpen(false)}
-                    className="h-9 rounded-lg border border-borderline bg-white px-4 text-xs font-medium text-mutedink hover:text-ink"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleOpenJsonEditor}
-                    className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSaveJsonEditor}
-                    className="h-9 rounded-lg bg-ink px-4 text-xs font-medium text-white shadow-sm transition-opacity hover:opacity-90"
-                  >
-                    Save
-                  </button>
-                </>
-              }
-            >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleFormatJsonEditor}
-                        className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
-                      >
-                        Format JSON
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleCopyJsonEditor}
-                        className="h-8 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink hover:bg-stone-100"
-                      >
-                        {jsonEditorCopied ? "Copied" : "Copy JSON"}
-                      </button>
-                    </div>
-                    <span className="text-[11px] text-mutedink">
-                      Stored key: <code>{STORAGE_KEY}</code>
-                    </span>
-                  </div>
+          <PasteJsonImportDialog
+            open={pasteImportOpen}
+            text={pasteImportText}
+            error={pasteImportError}
+            onTextChange={event => {
+              setPasteImportText(event.target.value);
+              if (pasteImportError) setPasteImportError("");
+            }}
+            onReadClipboard={handleReadClipboardForImport}
+            onImport={handlePasteImport}
+            onClose={() => {
+              setPasteImportOpen(false);
+              setPasteImportError("");
+            }}
+          />
 
-                  {jsonEditorError && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
-                      {jsonEditorError}
-                    </div>
-                  )}
-
-                  <textarea
-                    value={jsonEditorText}
-                    onChange={e => {
-                      setJsonEditorText(e.target.value);
-                      if (jsonEditorError) setJsonEditorError("");
-                    }}
-                    spellCheck={false}
-                    aria-label="Reference JSON database editor"
-                    className="min-h-[48vh] w-full flex-1 rounded-xl border border-borderline bg-parchment/50 p-3 font-mono text-xs leading-relaxed text-ink focus:border-ink focus:bg-white focus:outline-none"
-                  />
-            </ModalShell>
-          )}
+          <ReferenceJsonEditorDialog
+            open={jsonEditorOpen}
+            referenceCount={references.length}
+            text={jsonEditorText}
+            error={jsonEditorError}
+            copied={jsonEditorCopied}
+            onTextChange={event => {
+              setJsonEditorText(event.target.value);
+              if (jsonEditorError) setJsonEditorError("");
+            }}
+            onFormat={handleFormatJsonEditor}
+            onCopy={handleCopyJsonEditor}
+            onDeleteAll={handleDeleteAllReferences}
+            onReset={handleOpenJsonEditor}
+            onSave={handleSaveJsonEditor}
+            onClose={() => setJsonEditorOpen(false)}
+          />
         </div>
       );
     }

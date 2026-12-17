@@ -107,10 +107,19 @@
       const currentBoxRef = useRef(getMobileWholeMapViewBox());
       const animRef = useRef(null);
       const reduceMotionRef = useRef(false);
+      const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
 
       useEffect(() => {
         reduceMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let resizeFrame = null;
+        const handleResize = () => {
+          if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => setViewportWidth(window.innerWidth));
+        };
+        window.addEventListener("resize", handleResize, { passive: true });
         return () => {
+          window.removeEventListener("resize", handleResize);
+          if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
           if (animRef.current) cancelAnimationFrame(animRef.current);
         };
       }, []);
@@ -220,7 +229,7 @@
             h: side
           });
         }
-      }, [focus, wheelFamilyMap, animateToBox]);
+      }, [focus, wheelFamilyMap, animateToBox, viewportWidth]);
 
       const hoveredSubObj = hoverRef ? wheelSubMap[hoverRef] : null;
       const selectedSubObj = selectedRef ? wheelSubMap[selectedRef] : null;
@@ -320,6 +329,7 @@
           role="img"
           aria-label={`Olfactive Map — ${wheelFamilies.length} families, ${Object.keys(wheelSubMap).length} facets`}
           onClick={onResetFocus}
+          style={{ touchAction: "manipulation" }}
           onMouseLeave={() => {
             onHoverSub(null);
             onHoverFamily(null);
@@ -359,9 +369,11 @@
                         fillOpacity={subStyle.fillOpacity}
                         stroke="var(--wheel-divider)"
                         strokeWidth={0.5}
-                        onMouseEnter={() => {
-                          onHoverSub(ws.ref);
-                          onHoverFamily(ws.family.id);
+                        onPointerEnter={event => {
+                          if (event.pointerType !== "touch") {
+                            onHoverSub(ws.ref);
+                            onHoverFamily(ws.family.id);
+                          }
                         }}
                         onClick={event => {
                           event.stopPropagation();
@@ -369,6 +381,7 @@
                         }}
                         style={{
                           cursor: "pointer",
+                          touchAction: "manipulation",
                           transition: "fill-opacity 200ms ease, fill 200ms ease"
                         }}
                       >
@@ -398,9 +411,11 @@
                   fillOpacity={famStyle.fillOpacity}
                   stroke="var(--wheel-divider)"
                   strokeWidth={1.2}
-                  onMouseEnter={() => {
-                    onHoverFamily(wf.family.id);
-                    onHoverSub(null);
+                  onPointerEnter={event => {
+                    if (event.pointerType !== "touch") {
+                      onHoverFamily(wf.family.id);
+                      onHoverSub(null);
+                    }
                   }}
                   onClick={event => {
                     event.stopPropagation();
@@ -408,6 +423,7 @@
                   }}
                   style={{
                     cursor: "pointer",
+                    touchAction: "manipulation",
                     transition: "fill-opacity 200ms ease, fill 200ms ease"
                   }}
                 >
