@@ -25,6 +25,68 @@
       ].filter(key => typeof key === "string" && (key.startsWith("family:") || SUB_LOOKUP[key])))];
     }
 
+    function getReferenceIdentityKey(item) {
+      const normalize = value => String(value || "")
+        .normalize("NFKC")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase();
+      const name = normalize(item?.name);
+      if (!name) return `id:${item?.id || ""}`;
+      return `${normalize(item?.brand)}::${name}`;
+    }
+
+    function mergeDuplicateReferences(items) {
+      const mergedByIdentity = new Map();
+      for (const item of Array.isArray(items) ? items : []) {
+        if (!item || typeof item !== "object") continue;
+        const key = getReferenceIdentityKey(item);
+        const current = mergedByIdentity.get(key);
+        if (!current) {
+          mergedByIdentity.set(key, {
+            ...item,
+            concentration: typeof item.concentration === "string" ? item.concentration : ""
+          });
+          continue;
+        }
+
+        const targetKeys = [...new Set([
+          ...getReferenceTargetKeys(current),
+          ...getReferenceTargetKeys(item)
+        ])];
+        const targetKey = targetKeys.includes(current.targetKey)
+          ? current.targetKey
+          : (targetKeys[0] || "");
+        const notes = { ...(item.notes || {}), ...(current.notes || {}) };
+        for (const tier of ["top", "heart", "base", "all"]) {
+          notes[tier] = [...new Set([
+            ...(Array.isArray(current.notes?.[tier]) ? current.notes[tier] : []),
+            ...(Array.isArray(item.notes?.[tier]) ? item.notes[tier] : [])
+          ])];
+        }
+
+        mergedByIdentity.set(key, {
+          ...item,
+          ...current,
+          targetKey,
+          targetKeys,
+          familyIds: [...new Set(targetKeys
+            .filter(target => target.startsWith("family:"))
+            .map(target => target.slice("family:".length)))],
+          facetRefs: targetKeys.filter(target => SUB_LOOKUP[target]),
+          secondaryTargetKeys: targetKeys.filter(target => target !== targetKey),
+          brand: current.brand || item.brand || "",
+          concentration: current.concentration || item.concentration || "",
+          url: current.url || item.url || "",
+          source: current.source || item.source || "",
+          imageUrl: current.imageUrl || item.imageUrl || "",
+          notes,
+          addedAt: current.addedAt || item.addedAt
+        });
+      }
+      return [...mergedByIdentity.values()];
+    }
+
     function filterReferencesByGender(items, genderFilters) {
       const list = Array.isArray(items) ? items : [];
       const selectedGenders = Array.isArray(genderFilters) ? genderFilters : [];
@@ -115,6 +177,7 @@
         name: item.name,
         brand: item.brand || "",
         gender: item.gender || "Unisex",
+        concentration: typeof item.concentration === "string" ? item.concentration : "",
         familyIds,
         facetRefs,
         source: item.source || "Parfumo",
@@ -232,6 +295,7 @@
             name: item.name,
             brand: item.brand || "",
             gender,
+            concentration: typeof item.concentration === "string" ? item.concentration : "",
             imageUrl: item.imageUrl || item.src || "",
             notes,
             addedAt: item.addedAt || new Date().toISOString()
@@ -293,6 +357,7 @@
       const [editName, setEditName] = useState("");
       const [editBrand, setEditBrand] = useState("");
       const [editGender, setEditGender] = useState("Unisex");
+      const [editConcentration, setEditConcentration] = useState("");
       const [editImage, setEditImage] = useState("");
       const [editNotesText, setEditNotesText] = useState("");
 
@@ -305,13 +370,14 @@
         try {
           if (input.startsWith("{") || input.startsWith("[")) {
             const { normalized, skippedCount } = normalizeReferenceImport(JSON.parse(input), targetKey);
-            if (normalized.length === 0) {
+            const uniqueReferences = mergeDuplicateReferences(normalized);
+            if (uniqueReferences.length === 0) {
               throw new Error("No valid fragrance entries found in the JSON.");
             }
-            normalized.forEach(onAddReference);
+            uniqueReferences.forEach(onAddReference);
             setStatusMsg({
               type: skippedCount ? "warn" : "ok",
-              text: `Imported ${normalized.length} fragrance${normalized.length === 1 ? "" : "s"} from JSON${skippedCount
+              text: `Imported ${uniqueReferences.length} fragrance${uniqueReferences.length === 1 ? "" : "s"} from JSON${skippedCount
                 ? `; skipped ${skippedCount} entr${skippedCount === 1 ? "y" : "ies"} without a fragrance name.`
                 : "."
                 }`
@@ -330,6 +396,7 @@
               name: extracted.name,
               brand: extracted.brand,
               gender: "Unisex",
+              concentration: "",
               imageUrl: extracted.imageUrl,
               notes: extracted.notes,
               addedAt: new Date().toISOString()
@@ -365,6 +432,7 @@
         setEditName(item.name);
         setEditBrand(item.brand);
         setEditGender(item.gender || "Unisex");
+        setEditConcentration(item.concentration || "");
         setEditImage(item.imageUrl);
         setEditNotesText((item.notes?.all || []).join(", "));
       }
@@ -379,6 +447,7 @@
           name: editName.trim() || item.name,
           brand: editBrand.trim(),
           gender: editGender,
+          concentration: editConcentration.trim(),
           imageUrl: editImage.trim(),
           notes: {
             ...item.notes,
@@ -477,7 +546,7 @@
                   >
                     {isEditing ? (
                       <div className="space-y-2">
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                           <div>
                             <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
                               Fragrance Name
@@ -514,6 +583,18 @@
                               <option value="Feminine">Feminine</option>
                               <option value="Unisex">Unisex</option>
                             </SelectControl>
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+                              Concentration
+                            </label>
+                            <input
+                              type="text"
+                              value={editConcentration}
+                              onChange={e => setEditConcentration(e.target.value)}
+                              placeholder="e.g. Eau de Parfum"
+                              className="mt-0.5 h-8 w-full rounded-md border border-borderline px-2 text-xs"
+                            />
                           </div>
                         </div>
                         <div>
@@ -600,6 +681,11 @@
                                 gender={item.gender || "Unisex"}
                                 className="mt-0.5 text-[10px] font-medium capitalize tracking-wider"
                               />
+                              {item.concentration && (
+                                <span className="ml-1 text-[10px] text-mutedink">
+                                  {item.concentration}
+                                </span>
+                              )}
                             </div>
 
                             <div className="flex items-center gap-1 flex-shrink-0">
@@ -942,6 +1028,7 @@
             item.name,
             item.brand,
             item.gender,
+            item.concentration,
             family?.name,
             sub?.name,
             ...(item.notes?.all || []),
@@ -971,7 +1058,7 @@
         for (const row of filtered) {
           const brand = (row.item.brand || "").trim();
           const name = (row.item.name || "").trim();
-          const key = `${brand.toLocaleLowerCase()}::${name.toLocaleLowerCase()}`;
+          const key = getReferenceIdentityKey({ brand, name });
           if (!unique.has(key)) {
             unique.set(key, row);
           }
@@ -1227,7 +1314,7 @@
                 </div>
                 <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,1.4fr)_7.5rem] gap-3 border-b border-borderline px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-mutedink sm:grid">
                   <span>Fragrance & brand</span>
-                  <span>Gender</span>
+                  <span>Gender / concentration</span>
                   <span>Families & facets</span>
                   <span className="text-right">Actions</span>
                 </div>

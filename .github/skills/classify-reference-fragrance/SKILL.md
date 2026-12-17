@@ -18,6 +18,7 @@ Accept one JSON object in this format:
   "name": "Fragrance name",
   "url": "https://example.com/fragrance",
   "src": "https://example.com/fragrance-image.jpg",
+  "concentration": "",
   "notes": {
     "all": "",
     "top": "Top notes",
@@ -28,12 +29,13 @@ Accept one JSON object in this format:
 }
 ```
 
-`brand`, `name`, and `notes` are the classification input. `url`, `src`, and
-`gender` may be present as shown, but are metadata only: do not browse them or
-use them as olfactory evidence. URL values may be plain URLs or Markdown-link
-strings inside JSON strings. Treat `notes.all` and any supplied top, heart,
-and base notes as the supplied fragrance description; ignore empty note
-fields. If `notes` is missing or is not an object, ask for a corrected input.
+`brand`, `name`, and `notes` are the classification input. `url`, `src`,
+`gender`, and `concentration` may be present as shown, but are metadata only:
+do not browse them or use them as olfactory evidence. `concentration` may be
+an empty string. URL values may be plain URLs or Markdown-link strings inside
+JSON strings. Treat `notes.all` and any supplied top, heart, and base notes as
+the supplied fragrance description; ignore empty note fields. If `notes` is
+missing or is not an object, ask for a corrected input.
 
 ## Method
 
@@ -44,7 +46,7 @@ fields. If `notes` is missing or is not an object, ask for a corrected input.
 2. Base the classification on the supplied `notes` fields. Do not invent
    notes, accords, or product facts, and do not use outside sources. Treat the
    fragrance name and brand as identifiers, not olfactory evidence. Do not use
-   the URL, image source, or gender as classification evidence.
+   the URL, image source, gender, or concentration as classification evidence.
 3. Return every family and facet that is meaningfully supported by the notes,
    not just a primary and optional secondary. Rank families from most to least
    predominant. Under each family, list its supported facets from most to

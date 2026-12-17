@@ -106,6 +106,16 @@ function ReferenceEditDialog({
           </SelectControl>
         </div>
       </label>
+      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+        Concentration
+        <input
+          type="text"
+          value={draft.concentration}
+          onChange={event => setDraft(prev => ({ ...prev, concentration: event.target.value }))}
+          placeholder="e.g. Eau de Parfum"
+          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
+        />
+      </label>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Notes</span>
@@ -341,7 +351,7 @@ function ReferenceJsonEditorDialog({
     <ModalShell
       title="Reference JSON Database"
       titleId="json-db-editor-title"
-      subtitle={<>Edit entries, notes, <code>familyIds</code>, or <code>facetRefs</code> directly. Saving replaces the current database.</>}
+      subtitle={<>Edit entries, notes, concentration, <code>familyIds</code>, or <code>facetRefs</code> directly. Saving replaces the current database.</>}
       maxWidth="max-w-4xl"
       onClose={onClose}
       closeLabel="Close JSON DB editor"

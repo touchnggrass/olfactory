@@ -35,12 +35,23 @@ function App() {
   const [pasteImportText, setPasteImportText] = useState("");
   const [pasteImportError, setPasteImportError] = useState("");
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
-  const [references, setReferences] = useStoredState(STORAGE_KEY, []);
+  const [storedReferences, setStoredReferences] = useStoredState(STORAGE_KEY, []);
+  const references = useMemo(
+    () => mergeDuplicateReferences(storedReferences),
+    [storedReferences]
+  );
+  const setReferences = useCallback(updater => {
+    setStoredReferences(previous => mergeDuplicateReferences(
+      typeof updater === "function" ? updater(previous) : updater
+    ));
+  }, [setStoredReferences]);
   const fileInputRef = useRef(null);
+  const mobileImportMenuRef = useRef(null);
   const jsonDbMenuRef = useRef(null);
   const mobileJsonDbMenuRef = useRef(null);
 
   const closeUtilityMenus = useCallback(() => {
+    if (mobileImportMenuRef.current) mobileImportMenuRef.current.open = false;
     if (jsonDbMenuRef.current) jsonDbMenuRef.current.open = false;
     if (mobileJsonDbMenuRef.current) mobileJsonDbMenuRef.current.open = false;
     setMobileToolsOpen(false);
@@ -54,6 +65,15 @@ function App() {
     () => filterReferencesByGender(references, genderFilters),
     [references, genderFilters]
   );
+
+  useEffect(() => {
+    if (
+      references.length !== storedReferences.length ||
+      storedReferences.some(item => typeof item?.concentration !== "string")
+    ) {
+      setStoredReferences(references);
+    }
+  }, [references, storedReferences, setStoredReferences]);
 
   const referencesByTarget = useMemo(
     () => buildReferencesByTarget(filteredReferences),
@@ -77,9 +97,20 @@ function App() {
   }, [hideEmptyFacets, selectedRef, referencesByTarget]);
 
   const handleAddReference = useCallback(newItem => {
-    setReferences(prev => [newItem, ...prev]);
-    setReferenceEditId(newItem.id);
-  }, []);
+    const existing = references.find(item =>
+      getReferenceIdentityKey(item) === getReferenceIdentityKey(newItem)
+    );
+    setReferences(prev => {
+      const current = prev.find(item =>
+        getReferenceIdentityKey(item) === getReferenceIdentityKey(newItem)
+      );
+      if (!current) return [newItem, ...prev];
+      return prev.map(item => item.id === current.id
+        ? mergeDuplicateReferences([item, newItem])[0]
+        : item);
+    });
+    setReferenceEditId(existing?.id || newItem.id);
+  }, [references, setReferences]);
 
   const handleRemoveReference = useCallback(id => {
     setReferences(prev => prev.filter(item => item.id !== id));
@@ -119,6 +150,7 @@ function App() {
       name: item.name || "",
       brand: item.brand || "",
       gender: item.gender || "Unisex",
+      concentration: item.concentration ?? "",
       url: item.url || "",
       imageUrl: item.imageUrl || "",
       notesText: (item.notes?.all || []).join(", "),
@@ -170,6 +202,7 @@ function App() {
       name: referenceEditDraft.name.trim() || item.name,
       brand: referenceEditDraft.brand.trim(),
       gender: referenceEditDraft.gender,
+      concentration: referenceEditDraft.concentration.trim(),
       url: referenceEditDraft.url.trim(),
       imageUrl: referenceEditDraft.imageUrl.trim(),
       targetKey,
@@ -213,6 +246,7 @@ function App() {
       name: referenceEditDraft.name.trim() || item.name,
       brand: referenceEditDraft.brand.trim(),
       gender: referenceEditDraft.gender,
+      concentration: referenceEditDraft.concentration.trim(),
       url: referenceEditDraft.url.trim(),
       imageUrl: referenceEditDraft.imageUrl.trim(),
       familyIds,
@@ -265,6 +299,7 @@ function App() {
             name: r.name,
             brand: r.brand,
             gender: r.gender || "Unisex",
+            concentration: r.concentration ?? "",
             source: r.source,
             url: r.url,
             imageUrl: r.imageUrl,
@@ -286,6 +321,7 @@ function App() {
             name: r.name,
             brand: r.brand,
             gender: r.gender || "Unisex",
+            concentration: r.concentration ?? "",
             source: r.source,
             url: r.url,
             imageUrl: r.imageUrl,
@@ -341,12 +377,18 @@ function App() {
           setReferenceEditId(null);
         }
 
+        const incoming = mergeDuplicateReferences(normalized);
         setReferences(prev => {
-          const existingKeys = new Set(prev.map(p => `${p.targetKey || ""}::${p.url || ""}::${p.name || ""}`));
-          const fresh = normalized.filter(n => !existingKeys.has(`${n.targetKey || ""}::${n.url || ""}::${n.name || ""}`));
-          if (fresh[0] && normalized.length === 1) setReferenceEditId(fresh[0].id);
-          return fresh.length > 0 ? [...fresh, ...prev] : prev;
+          const previousKeys = new Set(prev.map(getReferenceIdentityKey));
+          const additions = incoming.filter(item => !previousKeys.has(getReferenceIdentityKey(item)));
+          return [...additions, ...prev, ...incoming];
         });
+        if (normalized.length === 1) {
+          const existing = references.find(item =>
+            getReferenceIdentityKey(item) === getReferenceIdentityKey(normalized[0])
+          );
+          setReferenceEditId(existing?.id || normalized[0].id);
+        }
         return true;
       } catch (err) {
         console.error("Failed to import JSON:", err);
@@ -354,7 +396,7 @@ function App() {
         return false;
       }
     },
-    []
+    [references, setReferences]
   );
 
   const handleImportJson = useCallback(
@@ -477,6 +519,67 @@ function App() {
     fileInputRef.current?.click();
   }, [closeUtilityMenus]);
 
+  const handleDesktopImport = useCallback(async () => {
+    closeUtilityMenus();
+
+    let clipboardText = "";
+    try {
+      if (navigator.clipboard?.readText) {
+        clipboardText = (await navigator.clipboard.readText()).trim();
+      }
+    } catch (err) {
+      console.warn("Clipboard read unavailable; opening the file picker.", err);
+    }
+
+    if (!clipboardText) {
+      handleImportFile();
+      return;
+    }
+
+    try {
+      if (/^https?:\/\//i.test(clipboardText)) {
+        const source = detectSourcePlatform(clipboardText);
+        if (source) {
+          const extracted = await fetchAndParseFragranceUrl(clipboardText);
+          handleAddReference({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            targetKey: "",
+            targetKeys: [],
+            familyIds: [],
+            facetRefs: [],
+            secondaryTargetKeys: [],
+            url: extracted.url,
+            source: extracted.source,
+            name: extracted.name,
+            brand: extracted.brand,
+            gender: "Unisex",
+            imageUrl: extracted.imageUrl,
+            notes: extracted.notes,
+            addedAt: new Date().toISOString()
+          });
+          setActiveView("references");
+          return;
+        }
+
+        const response = await fetch(clipboardText);
+        if (!response.ok) {
+          throw new Error(`The link returned HTTP ${response.status}.`);
+        }
+        clipboardText = await response.text();
+      }
+
+      const parsed = JSON.parse(clipboardText);
+      if (!Array.isArray(parsed) && (!parsed || typeof parsed !== "object")) {
+        handleImportFile();
+        return;
+      }
+      importJsonText(clipboardText);
+    } catch (err) {
+      console.warn("Clipboard content could not be imported; opening the file picker.", err);
+      handleImportFile();
+    }
+  }, [closeUtilityMenus, handleImportFile, handleAddReference, importJsonText]);
+
   const handleReadClipboardForImport = useCallback(async () => {
     try {
       if (!navigator.clipboard?.readText) {
@@ -578,6 +681,7 @@ function App() {
       const matchesReference =
         (refItem.name || "").toLowerCase().includes(q) ||
         (refItem.brand || "").toLowerCase().includes(q) ||
+        (refItem.concentration || "").toLowerCase().includes(q) ||
         (refItem.gender || "Unisex").toLowerCase().includes(q) ||
         (refItem.notes?.all || []).some(n => n.toLowerCase().includes(q));
       const targetKeys = getReferenceTargetKeys(refItem);
@@ -856,24 +960,13 @@ function App() {
               </ToggleButton>
               <button
                 type="button"
-                onClick={() => {
-                  closeUtilityMenus();
-                  setPasteImportText("");
-                  setPasteImportError("");
-                  setPasteImportOpen(true);
-                }}
-                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-              >
-                <i className="fa-regular fa-clipboard" aria-hidden="true" />
-                Paste JSON
-              </button>
-              <button
-                type="button"
-                onClick={handleImportFile}
+                onClick={handleDesktopImport}
+                aria-label="Import from clipboard or file"
+                title="Import clipboard JSON or fragrance URL; choose a file if the clipboard is empty"
                 className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
               >
                 <i className="fa-solid fa-file-import" aria-hidden="true" />
-                Import file
+                Import
               </button>
               <details ref={jsonDbMenuRef} className="relative">
                 <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
@@ -938,27 +1031,39 @@ function App() {
                   )}
                   {theme === "dark" ? "Light" : "Dark"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeUtilityMenus();
-                    setPasteImportText("");
-                    setPasteImportError("");
-                    setPasteImportOpen(true);
-                  }}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-                >
-                  <i className="fa-regular fa-clipboard" aria-hidden="true" />
-                  Paste JSON
-                </button>
-                <button
-                  type="button"
-                  onClick={handleImportFile}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100"
-                >
-                  <i className="fa-solid fa-file-import" aria-hidden="true" />
-                  Import file
-                </button>
+                <details ref={mobileImportMenuRef} className="relative">
+                  <summary
+                    aria-label="Import reference data"
+                    className="inline-flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden"
+                  >
+                    <i className="fa-solid fa-file-import" aria-hidden="true" />
+                    Import
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m4 6 4 4 4-4" />
+                    </svg>
+                  </summary>
+                  <div aria-label="Import options" className="absolute left-0 z-50 mt-1.5 w-52 rounded-lg border border-borderline bg-white p-1 shadow-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeUtilityMenus();
+                        setPasteImportText("");
+                        setPasteImportError("");
+                        setPasteImportOpen(true);
+                      }}
+                      className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                    >
+                      <i className="fa-regular fa-clipboard pr-2" aria-hidden="true" /> Paste JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleImportFile}
+                      className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-parchment"
+                    >
+                      <i className="fa-solid fa-folder-open pr-2" aria-hidden="true" /> Import file
+                    </button>
+                  </div>
+                </details>
                 <details ref={mobileJsonDbMenuRef} className="relative">
                   <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-borderline bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
                     JSON DB

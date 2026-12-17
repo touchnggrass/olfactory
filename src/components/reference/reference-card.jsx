@@ -76,6 +76,9 @@ function ReferenceCard({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             <GenderChip gender={item.gender || "Unisex"} className="text-xs" />
+            {item.concentration && (
+              <span className="text-xs text-mutedink">{item.concentration}</span>
+            )}
           </div>
         </div>
       </div>
