@@ -2,22 +2,6 @@
 // 1. COMPLETE OSMO SCENT TAXONOMY v1.2 DATASET (EXTRACTED FROM BUNDLE)
 // =========================================================================
 
-const AXIS_IDS = [
-  "weight", "temperature", "moisture", "sweetness", "edge",
-  "grain", "diffusion", "luminosity", "persistence", "cleanliness"
-];
-const AXIS_SCORE_MIN = -3;
-const AXIS_SCORE_MAX = 3;
-const AXIS_SCORE_COUNT = AXIS_SCORE_MAX - AXIS_SCORE_MIN + 1;
-
-function axisScoreIndex(score) {
-  return score - AXIS_SCORE_MIN;
-}
-
-function axisScoreFromIndex(index) {
-  return index + AXIS_SCORE_MIN;
-}
-
 const TAXONOMY_META = {
   sources: {
     osmo: {
@@ -37,23 +21,20 @@ const TAXONOMY_META = {
   }
 };
 
-const CONCENTRATIONS = [
-  "eau fraîche",
-  "eau de cologne",
-  "eau de toilette",
-  "eau de parfum",
-  "parfum",
-  "extrait de parfum"
+const AXIS_IDS = [
+  "weight", "temperature", "moisture", "sweetness", "edge",
+  "grain", "diffusion", "luminosity", "persistence", "cleanliness"
 ];
+const AXIS_SCORE_MIN = -3;
+const AXIS_SCORE_MAX = 3;
+const AXIS_SCORE_COUNT = AXIS_SCORE_MAX - AXIS_SCORE_MIN + 1;
 
-function normalizeConcentration(value) {
-  if (typeof value !== "string") return "";
-  const normalizedValue = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
-  if (!normalizedValue) return "";
-  if (normalizedValue.includes("cologne")) return "eau de cologne";
-  return CONCENTRATIONS.find(concentration =>
-    concentration.localeCompare(normalizedValue, undefined, { sensitivity: "base" }) === 0
-  ) || "";
+function axisScoreIndex(score) {
+  return score - AXIS_SCORE_MIN;
+}
+
+function axisScoreFromIndex(index) {
+  return index + AXIS_SCORE_MIN;
 }
 
 const AXES = [
