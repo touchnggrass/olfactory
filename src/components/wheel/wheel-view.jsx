@@ -133,11 +133,11 @@ function WheelView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap flex-col sm:flex-row items-start gap-x-3 gap-y-2">
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mutedink">
             Filter by
           </span>
-          <div className="flex flex-wrap flex-w-row-m-col gap-1.5">
+          <div className="flex flex-wrap flex-row sm:flex-col gap-1.5">
             <ToggleButtonGroup label="Filter by gender" className="inline-flex flex-wrap gap-1 mr-2">
               <TogglePill
                 active={genderOptions.every(gender => genderFilters.includes(gender))}
@@ -445,42 +445,6 @@ function WheelView({
         selectedRef={selectedRef}
         onSelectRef={onSelectSub}
       />
-
-      <div className="pt-10" aria-hidden="true" />
-
-      <footer className="space-y-3 border-t border-borderline pt-6">
-        <p className="text-[11px] leading-relaxed text-mutedink pt-2">
-          Families, facet boundaries and descriptor vocabulary derive from{" "}
-          <a
-            href={osmo.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-ink"
-          >
-            {osmo.name}
-          </a>{" "}
-          v{osmo.version} by {osmo.author}, used under{" "}
-          <a
-            href={osmo.licenseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-ink"
-          >
-            {osmo.license}
-          </a>
-          .<br />{" "}
-          Fragrance wheel and facets derived from{" "}
-          <a
-            href={purefumez.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-ink"
-          >
-            {purefumez.name}
-          </a>
-          .
-        </p>
-      </footer>
     </>
   );
 }

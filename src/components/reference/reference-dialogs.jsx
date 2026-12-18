@@ -13,7 +13,7 @@ function ReferenceEditDialog({
   return (
     <ModalShell
       title="Edit"
-      subtitle={reference?.name || "Reference"}
+      // subtitle={reference?.name || "Reference"}
       ariaLabel="Edit reference fragrance"
       onClose={onClose}
       closeLabel="Close edit dialog"
@@ -70,59 +70,63 @@ function ReferenceEditDialog({
           />
         </label>
       </div>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-        Reference URL
-        <input
-          type="url"
-          value={draft.url}
-          onChange={event => setDraft(prev => ({ ...prev, url: event.target.value }))}
-          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
-        />
-      </label>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-        Image URL
-        <input
-          type="url"
-          value={draft.imageUrl}
-          onChange={event => setDraft(prev => ({ ...prev, imageUrl: event.target.value }))}
-          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
-        />
-      </label>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-        Gender
-        <div className="relative mt-1">
-          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs">
-            <GenderIcon gender={draft.gender} />
-          </span>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+          Reference URL
+          <input
+            type="url"
+            value={draft.url}
+            onChange={event => setDraft(prev => ({ ...prev, url: event.target.value }))}
+            className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
+          />
+        </label>
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+          Image URL
+          <input
+            type="url"
+            value={draft.imageUrl}
+            onChange={event => setDraft(prev => ({ ...prev, imageUrl: event.target.value }))}
+            className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal normal-case tracking-normal text-ink"
+          />
+        </label>
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+          Concentration
           <SelectControl
             variant="unstyled"
-            value={draft.gender}
-            onChange={event => setDraft(prev => ({ ...prev, gender: event.target.value }))}
-            className="control-input h-10 w-full rounded-lg border border-borderline bg-white pl-7 pr-3 text-sm font-normal lowercase tracking-normal text-ink"
+            value={draft.concentration}
+            onChange={event => setDraft(prev => ({ ...prev, concentration: event.target.value }))}
+            className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal tracking-normal text-ink"
           >
-            <option value="Masculine">Masculine</option>
-            <option value="Feminine">Feminine</option>
-            <option value="Unisex">Unisex</option>
+            <option value="">select concentration</option>
+            {draft.concentration && !CONCENTRATIONS.includes(draft.concentration) && (
+              <option value={draft.concentration}>{String(draft.concentration).toLocaleLowerCase()}</option>
+            )}
+            {CONCENTRATIONS.map(concentration => (
+              <option key={concentration} value={concentration}>{concentration}</option>
+            ))}
           </SelectControl>
-        </div>
-      </label>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
-        Concentration
-        <SelectControl
-          variant="unstyled"
-          value={draft.concentration}
-          onChange={event => setDraft(prev => ({ ...prev, concentration: event.target.value }))}
-          className="control-input mt-1 h-10 w-full rounded-lg border border-borderline bg-white px-3 text-sm font-normal tracking-normal text-ink"
-        >
-          <option value="">Select concentration</option>
-          {draft.concentration && !CONCENTRATIONS.includes(draft.concentration) && (
-            <option value={draft.concentration}>{String(draft.concentration).toLocaleLowerCase()}</option>
-          )}
-          {CONCENTRATIONS.map(concentration => (
-            <option key={concentration} value={concentration}>{concentration}</option>
-          ))}
-        </SelectControl>
-      </label>
+        </label>
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-mutedink">
+          Gender
+          <div className="relative mt-1">
+            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-xs">
+              <GenderIcon gender={draft.gender} />
+            </span>
+            <SelectControl
+              variant="unstyled"
+              value={draft.gender}
+              onChange={event => setDraft(prev => ({ ...prev, gender: event.target.value }))}
+              className="control-input h-10 w-full rounded-lg border border-borderline bg-white pl-7 pr-3 text-sm font-normal lowercase tracking-normal text-ink"
+            >
+              <option value="Masculine">Masculine</option>
+              <option value="Feminine">Feminine</option>
+              <option value="Unisex">Unisex</option>
+            </SelectControl>
+          </div>
+        </label>
+      </div>
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-mutedink">Notes</span>

@@ -799,7 +799,7 @@
             className={`flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-borderline bg-white shadow-xl`}
             onClick={event => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-borderline px-5 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-borderline px-5 py-4">
               <div>
                 <h2 id={titleId} className="font-editorial text-lg font-semibold text-ink">{title}</h2>
                 {subtitle && <p className="mt-0.5 text-xs text-mutedink">{subtitle}</p>}

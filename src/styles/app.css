@@ -293,32 +293,6 @@ input.search-input::-webkit-search-cancel-button {
   }
 }
 
-.flex-w-col-m-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-@media (max-width: 767px) {
-  .flex-w-col-m-row {
-    flex-direction: row;
-    align-items: center;
-  }
-}
-
-.flex-w-row-m-col {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-@media (max-width: 767px) {
-  .flex-w-row-m-col {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
 :root[data-theme="light"] .remove-img-bg {
   mix-blend-mode: multiply;
 }

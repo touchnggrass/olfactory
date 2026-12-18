@@ -1,4 +1,4 @@
-# Olfactive Map — Repository Context & Taxonomy Reference
+# Olfactory — Repository Context & Taxonomy Reference
 
 * **Repository:** [github.com/touchnggrass/olfactory](https://github.com/touchnggrass/olfactory)
 * **Taxonomy Base:** The Osmo Scent Taxonomy v1.2 (20 families, 159 subfamilies, 291 materials, 10 bipolar perception axes); this repository extends the base to 21 families, 162 subfamilies, and 294 materials.
@@ -16,7 +16,7 @@
 
 ## 1. Overview & Core Functionality
 
-**Olfactive Map** is a standalone, multi-file single-page interactive fragrance taxonomy and reference-mapping web application. It organizes the olfactory space so every adjacent boundary on the wheel represents a real sensory transition, while allowing users to filter facets by perceptual vocabulary and build a personal reference library of real-world fragrances.
+**Olfactory** is a standalone, multi-file single-page interactive fragrance taxonomy and reference-mapping web application. It organizes the olfactory space so every adjacent boundary on the wheel represents a real sensory transition, while allowing users to filter facets by perceptual vocabulary and build a personal reference library of real-world fragrances.
 
 * **Interactive Radial Wheel (`FragranceWheelSVG`):** Renders 21 scent families in an inner ring and 162 subfamilies (facets) in an outer ring around a central hub showing summary counts (`294 MATERIALS`, `162 SUBFAMILIES`, `21 FAMILIES`, `10 AXES × 7 STEPS`). Wedges use `fillOpacity` (rather than heavy borders) to communicate state—low opacity for empty facets, elevated opacity when reference fragrances are attached, higher opacity on hover, full opacity when selected, and dimming when excluded by active descriptor filters.
 * **Color Modes, Filtering & Search:** Supports re-coloring the wheel by **Family**, **Reference Coverage**, or any of the **10 bipolar perception axes**, toggling empty families/facets (`Hide empty`), and searching across families, facets, isolated materials, object smells, and saved reference fragrances.

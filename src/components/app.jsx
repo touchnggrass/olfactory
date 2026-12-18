@@ -1083,7 +1083,7 @@ function App() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div>
               <span className="font-editorial text-base font-semibold tracking-tight text-ink sm:text-lg">
-                <a href="/">Olfactive Map</a>
+                <a href="/olfactory">Olfactory</a>
               </span>
             </div>
             <ToggleButtonGroup label="Main navigation" className="inline-flex flex-shrink-0 items-center rounded-lg bg-parchment p-1">

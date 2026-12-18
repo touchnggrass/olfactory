@@ -1,39 +1,59 @@
 // =========================================================================
-// 4. SVG RADIAL WHEEL COMPONENT (OPACITY-ONLY SELECTION, NO BORDERS)
+// 4. SVG RADIAL WHEEL COMPONENT 
 // =========================================================================
 
-function CurvedLabel({ angle, r, lines, fontSize, fill, weight = 400, letterSpacing = 0, opacity = 1 }) {
+function CurvedLabel({ angle, r, lines, fontSize, fill, weight = 400, letterSpacing = 0, opacity = 1, countLabel = null }) {
   const flip = normalizeAngle(angle) > 180;
   const pt = polarToCartesian(r, angle);
   const x = pt.x.toFixed(2);
   const y = pt.y.toFixed(2);
   const rot = (flip ? normalizeAngle(angle) + 90 : normalizeAngle(angle) - 90).toFixed(2);
   const lineHeight = 1.15 * fontSize;
+  const countPt = polarToCartesian(r + 40, angle);
+  const countX = countPt.x.toFixed(2);
+  const countY = countPt.y.toFixed(2);
 
   return (
-    <text
-      x={x}
-      y={y}
-      textAnchor="middle"
-      dominantBaseline="middle"
-      fontWeight={weight}
-      letterSpacing={letterSpacing}
-      fill={fill}
-      transform={`rotate(${rot}, ${x}, ${y})`}
-      style={{ pointerEvents: "none", userSelect: "none", opacity }}
-    >
-      {lines.map((line, i) => (
-        <tspan
-          key={line + i}
-          x={x}
-          dy={i === 0 ? -((lines.length - 1) * lineHeight) / 2 : lineHeight}
-          fontSize={i === 0 ? fontSize : 0.86 * fontSize}
-          opacity={i === 0 ? 1 : 0.85}
+    <>
+      <text
+        x={x}
+        y={y}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontWeight={weight}
+        letterSpacing={letterSpacing}
+        fill={fill}
+        transform={`rotate(${rot}, ${x}, ${y})`}
+        style={{ pointerEvents: "none", userSelect: "none", opacity }}
+      >
+        {lines.map((line, i) => (
+          <tspan
+            key={line + i}
+            x={x}
+            dy={i === 0 ? -((lines.length - 1) * lineHeight) / 2 : lineHeight}
+            fontSize={i === 0 ? fontSize : 0.86 * fontSize}
+            opacity={i === 0 ? 1 : 0.85}
+          >
+            {line}
+          </tspan>
+        ))}
+      </text>
+      {countLabel !== null && (
+        <text
+          x={countX}
+          y={countY}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontSize="6"
+          fontWeight="700"
+          fill={fill}
+          transform={`rotate(${rot}, ${countX}, ${countY})`}
+          style={{ pointerEvents: "none", userSelect: "none", opacity: 0.78 }}
         >
-          {line}
-        </tspan>
-      ))}
-    </text>
+          {countLabel}
+        </text>
+      )}
+    </>
   );
 }
 
@@ -235,10 +255,10 @@ function FragranceWheelSVG({
   const selectedSubObj = selectedRef ? wheelSubMap[selectedRef] : null;
   const bridgeSet = useMemo(() => new Set(bridgeRefs), [bridgeRefs]);
   const hasDescriptorFilter = descriptorHighlight !== null;
+  const showReferenceCounts = viewportWidth < 768 || colorMode === "coverage";
 
   // Compute Facet Color & Opacity
   // Rule: Lower base transparency; increase opacity when reference fragrances exist;
-  // NO border on highlighted/clicked wedges — just increase transparency/opacity when clicked!
   const getSubStyle = useCallback(
     (ws, isSelected, isHovered, isBridged) => {
       const pal = SUB_PALETTE[ws.ref];
@@ -284,6 +304,11 @@ function FragranceWheelSVG({
       const directRefs = (referencesByTarget[`family:${wf.family.id}`] || []).length;
       const childRefs = wf.subs.reduce((acc, s) => acc + (referencesByTarget[s.ref] || []).length, 0);
       const hasAnyRef = directRefs > 0 || childRefs > 0;
+      const familyRefs = [
+        ...(referencesByTarget[`family:${wf.family.id}`] || []),
+        ...wf.subs.flatMap(s => referencesByTarget[s.ref] || [])
+      ];
+      const refCount = new Set(familyRefs.map(item => item?.id || item)).size;
 
       // Opacity rules for inner family wedges:
       // - Base empty: 0.30
@@ -299,7 +324,8 @@ function FragranceWheelSVG({
         fill: pal.base,
         fillOpacity,
         ink,
-        hasAnyRef
+        hasAnyRef,
+        refCount
       };
     },
     [referencesByTarget, darkMode]
@@ -327,7 +353,7 @@ function FragranceWheelSVG({
       viewBox={`${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`}
       className={`wheel-svg w-full select-none ${focus.kind === "all" ? "wheel-mobile-family-view" : ""}`}
       role="img"
-      aria-label={`Olfactive Map — ${wheelFamilies.length} families, ${Object.keys(wheelSubMap).length} facets`}
+      aria-label={`Olfactory Wheel — ${wheelFamilies.length} families, ${Object.keys(wheelSubMap).length} facets`}
       onClick={onResetFocus}
       style={{ touchAction: "manipulation" }}
       onMouseLeave={() => {
@@ -396,7 +422,7 @@ function FragranceWheelSVG({
                     weight={isSelected ? 700 : subStyle.hasRef ? 600 : 500}
                     fill={subStyle.ink}
                     opacity={subStyle.fillOpacity}
-                    countLabel={colorMode === "coverage"
+                    countLabel={showReferenceCounts
                       ? subStyle.refCount > 0 ? `${subStyle.refCount}` : null
                       : null}
                   />
@@ -427,7 +453,7 @@ function FragranceWheelSVG({
                 transition: "fill-opacity 200ms ease, fill 200ms ease"
               }}
             >
-              <title>{`${wf.family.name} — ${wf.family.subs.length} facets`}</title>
+              <title>{`${wf.family.name} — ${wf.family.subs.length} facets, ${famStyle.refCount} reference${famStyle.refCount === 1 ? "" : "s"}`}</title>
             </path>
 
             <CurvedLabel
@@ -439,6 +465,9 @@ function FragranceWheelSVG({
               letterSpacing={0.9}
               fill={famStyle.ink}
               opacity={famStyle.fillOpacity}
+              countLabel={showReferenceCounts && famStyle.refCount > 0
+                ? `${famStyle.refCount}`
+                : null}
             />
           </g>
         );
